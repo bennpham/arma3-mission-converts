@@ -17,12 +17,13 @@ def _p(env: str, default) -> Path:
     return Path(os.environ.get(env) or default)
 
 
-# Arma 2 source missions (unpacked folders) + mission_list.csv. Not in the repo: most are
-# other authors' missions.
-SOURCE = _p("A2A3_SOURCE", r"D:\Users\benng\Desktop\ARMA 3\Arma 2 Missions converts")
-CSV = _p("A2A3_CSV", SOURCE / "mission_list.csv")
-# Converter output: generated missions + CONVERSION_REPORT*.md. Rewritten on every run.
-OUT = _p("A2A3_OUT", SOURCE / "output")
+# Arma 2 source missions (unpacked folders). Gitignored: most are other authors' missions.
+SOURCE = _p("A2A3_SOURCE", REPO / "@source")
+# Local reference material (gitignored): episode list for the series, old Claude notes/transcripts.
+REFERENCE = _p("A2A3_REFERENCE", REPO / "@reference")
+CSV = _p("A2A3_CSV", REFERENCE / "mission_list.csv")
+# Converter output: generated missions + CONVERSION_REPORT*.md. Gitignored; rewritten on every run.
+OUT = _p("A2A3_OUT", REPO / "output")
 
 # Where converted missions live in this repo (deploy.py copies OUT -> WIP).
 WIP = _p("A2A3_WIP", REPO / "@wip")             # gitignored: untouched ports
@@ -42,7 +43,7 @@ CFG_CACHE = _p("A2A3_CFG_CACHE", HERE / "a3cfg_cache.json")
 
 
 if __name__ == "__main__":
-    for name in ("REPO", "SOURCE", "CSV", "OUT", "WIP", "MISSIONS", "LOADER", "CLASSES_JSON",
+    for name in ("REPO", "SOURCE", "REFERENCE", "CSV", "OUT", "WIP", "MISSIONS", "LOADER", "CLASSES_JSON",
                  "ARMA", "WORKSHOP", "CFG_CACHE"):
         p = globals()[name]
         print(f"{name:12} {'ok     ' if p.exists() else 'MISSING'} {p}")

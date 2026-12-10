@@ -16,7 +16,7 @@ It gets a mission to roughly 90% done. The rest happens in Eden and playtests (s
 * **Phantom Mission Loader 2** (`Arma3PhantomMissionLoader2`, GitHub). The converter imports its generators.
 * **Arma3OpGenerators** `docs\json\classes.json`: the CUP and A3 CfgVehicles dump every class is checked against.
 * **Arma 3 and the workshop mods** installed: CBA_A3 (450814997), CUP Weapons (497660133), CUP Units (497661914), CUP Vehicles (541888371) and CUP Terrains. Add Cold War Rearmed III (2316343124) only if a mission uses one of its classes. `a3cfg.py` reads the configs straight out of the PBOs.
-* **The Arma 2 source missions**, unpacked: `mission.sqm` must be text, not binarized. They live outside the repo because most are other authors' missions. Never commit them.
+* **The Arma 2 source missions**, unpacked into `@source\`: `mission.sqm` must be text, not binarized. `@source\` is gitignored because most are other authors' missions. Never commit them. To convert a new mission, drop its folder in there.
 
 Every location is in [`scripts\a2a3\paths.py`](../scripts/a2a3/paths.py) and can be overridden with an `A2A3_*` environment variable. Check them with:
 
@@ -26,8 +26,9 @@ py -3 scripts\a2a3\paths.py
 
 | Path | Default | What |
 |---|---|---|
-| `SOURCE` | `Desktop\ARMA 3\Arma 2 Missions converts` | A2 mission folders + `mission_list.csv` |
-| `OUT` | `SOURCE\output` | generated missions + `CONVERSION_REPORT*.md` (wiped per mission on each run) |
+| `SOURCE` | `@source\` (gitignored) | A2 mission folders |
+| `REFERENCE` / `CSV` | `@reference\` / `@reference\mission_list.csv` (gitignored) | local reference; the series episode list |
+| `OUT` | `output\` (gitignored) | generated missions + `CONVERSION_REPORT*.md` (wiped per mission on each run) |
 | `WIP` / `MISSIONS` | `@wip\` / `missions\` in this repo | where `deploy.py` copies to / tracked missions |
 | `LOADER`, `CLASSES_JSON` | `Documents\GitHub\...` | the two repos above |
 | `ARMA`, `WORKSHOP` | `E:\Program Files (x86)\Steam\...` | game + workshop content |
@@ -47,7 +48,7 @@ py -3 scripts\a2a3\convert.py --only 3,15           # just episodes 3 and 15
 py -3 scripts\a2a3\convert.py --campaign versus2    # Versus 2
 ```
 
-Episodes are listed in `mission_list.csv`. Each line is `<A2 folder>`, a TAB, then a description containing `ep.N` and optionally `"English Title"`. Output folders become `<prefix>NN_<slug>.<World>`.
+Episodes are listed in `@reference\mission_list.csv` (gitignored). Each line is `<A2 folder>`, a TAB, then a description containing `ep.N` and optionally `"English Title"`. Output folders become `<prefix>NN_<slug>.<World>`.
 
 To add a new series:
 1. Add a `Campaign` to `CAMPAIGNS` in `convert.py`. It needs:

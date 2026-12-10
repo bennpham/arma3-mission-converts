@@ -7,20 +7,26 @@ Arma 2 coop missions ported to Arma 3 (CBA + CUP, ACE3 optional) for CiA Coop ni
 | Path | Tracked | What |
 |---|---|---|
 | `scripts\a2a3\` | yes | The converter. Start with [docs/CONVERTING.md](docs/CONVERTING.md); every module is in [docs/SCRIPTS.md](docs/SCRIPTS.md). |
-| `docs\` | yes | How-tos, the scripts reference, [MISSIONS.md](docs/MISSIONS.md) (every port and its status), `reports\` (the conversion reports). |
+| `docs\` | yes | How-tos, the scripts reference, [MISSIONS.md](docs/MISSIONS.md) (every port and its status), [DECISIONS.md](docs/DECISIONS.md) (the user's calls on how ports should look), `reports\` (the conversion reports). |
 | `missions\` | yes | Missions I've started working on, am playtesting, or have published. |
 | `@wip\` | **no** (gitignored) | Untouched converter output waiting its turn. |
+| `@source\` | **no** (gitignored) | The unpacked Arma 2 source missions (`paths.SOURCE`), converted and not yet converted. Most are other authors' work: never commit them. They show up in Eden's mission list but won't open (A2 format). |
+| `@reference\` | **no** (gitignored) | Local reference (`paths.REFERENCE`). Contents listed below. |
+| `output\` | **no** (gitignored) | Converter output (`paths.OUT`). It's regenerated freely; `deploy.py` copies from here into `@wip\`. |
 | `scripts\a2a3\a3cfg_cache.json` | no | Parsed config cache, ~11 MB; rebuilt by `a3cfg.py`. |
 
+`@reference\` holds:
+* `mission_list.csv`: the episode list `--campaign` reads (`paths.CSV`).
+* `output_before_eden_loadouts\`: an old output snapshot from before gear moved to Eden loadouts.
+* `claude\`: the earlier Claude sessions' notes (`projects\*\memory\`), plans and transcripts (`*.jsonl`). The project started in `Desktop\Arma 2 Missions` and `Desktop\ARMA 3\Arma 2 Missions converts`. Check them when a decision's background is unclear: [docs/DECISIONS.md](docs/DECISIONS.md) is the distilled version.
+
 Kept outside the repo, with all paths in `scripts\a2a3\paths.py` (override with `A2A3_*` env vars):
-* **A2 source missions + `mission_list.csv`**: `D:\Users\benng\Desktop\ARMA 3\Arma 2 Missions converts`. Never copy them into the repo or commit them; most are other authors' work.
-* **Converter output**: `...\Arma 2 Missions converts\output`. It's regenerated freely.
 * **Phantom Mission Loader 2** and the **Arma3OpGenerators** `classes.json`: `D:\Users\benng\Documents\GitHub\`.
 * **Arma 3 and workshop mods**: `E:\Program Files (x86)\Steam\steamapps\`.
 
 ## Mission lifecycle
 
-1. **Convert**: run `convert.py`, then `validate.py` and `check.py`, then review the report. The output goes to `OUT`, never into the repo.
+1. **Convert**: run `convert.py`, then `validate.py` and `check.py`, then review the report. The output goes to the gitignored `output\`.
 2. **Deploy**: `deploy.py` copies the mission into `@wip\` (untracked). It never overwrites anything already in `@wip\` or `missions\`. Add the mission to `docs\MISSIONS.md` as `wip`.
 3. **Start work**: when the user picks a mission up, *move* its folder from `@wip\` to `missions\`, then commit it as-is:
    ```
@@ -49,11 +55,8 @@ This is the same commit style as `..\arma3-cia-missions`: the subject is `Add` /
 ## Rules
 
 * **Never write converter output into `missions\`.** A tracked mission has Eden edits. To bring a converter fix to one, regenerate into `OUT`, diff the two, and apply the change by hand.
-* **Never commit**:
-  * `@wip\`;
-  * A2 source missions;
-  * `a3cfg_cache.json`;
-  * converter output that hasn't been moved to `missions\`.
+* **Never commit** `@wip\`, `@source\`, `@reference\`, `output\` or `a3cfg_cache.json`.
+* **Read [docs/DECISIONS.md](docs/DECISIONS.md) before changing how the converter maps gear, classes, slots or names.** It records what the user has already decided.
 * **Gear goes in Eden loadouts, never in init code.**
   * Unit gear goes in `class Inventory`; crate and vehicle gear goes in Equipment Storage.
   * Loadouts are vanilla/CUP only. ACE3 extras go in the `init.sqf` ACE block (`isClass (configFile >> "CfgMods" >> "ace")`).

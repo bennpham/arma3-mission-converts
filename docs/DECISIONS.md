@@ -1,0 +1,91 @@
+# Decisions
+
+These are the calls made on how a port should look, collected from the Claude sessions of 2026-12-05 to 2026-12-09 (raw notes and transcripts are in `@reference\claude\`). The converter already does all of this. Keep it that way when changing the converter or editing a mission by hand. If something here needs to change, ask first and then update this file.
+
+## Scope and style
+
+* **The goal**: old A2 coop missions playable at CiA Coop nights, in the same style as `arma3-cia-missions`:
+  * Phantom Mission Loader generators;
+  * FHQ TaskTracker briefing and tasks;
+  * dedicated server first.
+* **Full port**: units, vehicles, props, markers, waypoints and triggers. The A2 originals in `@source\` are never modified.
+* **Credit**:
+  * The author is shown as `"<original author> (A3 port: Phantom Six)"`, for example `Fuiba (A3 port: Phantom Six)`. For the user's own missions it's just `Phantom Six`.
+  * The infotext adds "Ported by Phantom Six".
+  * The briefing notes name the original mission and the mods it requires.
+* **Every mission gets the user's standard additions**, on a layer named "Spectators - Zeus - Ends":
+  * 3 Zeus slots (`zeus1..3`, with curator modules wired to the init.sqf Zeus block);
+  * 16 spectator slots;
+  * an "end mission when all dead" trigger.
+* **Patrol and defend scripts** in a source mission are replaced by FHQ's (`fhq_ai` from the loader). The Versus missions had none; they use waypoints only.
+* **Edit through the converter.** While a mission is untouched (`output\` / `@wip\`), fix the converter and regenerate instead of hand-editing the output. Once it's in `missions\`, edit it by hand.
+
+## Classes
+
+* **Every classname written must be a verified Arma 3 class from CUP or vanilla A3.** Never keep an A2 name just because it existed in A2.
+  * Units, vehicles and props are checked against `classes.json`, and their addon must start with `CUP_` or `A3_`.
+  * Some A2 prop names do exist in A3 because CUP Terrains registers them again (e.g. `Land_BagFenceLong` in `CUP_Misc3_Config`). Those are fine once verified.
+  * Names that only exist through other mods (CSLA_Structures, OPXmisc) don't count.
+* **Anything that can't be mapped is dropped and reported.** Never invent a class.
+* **Other mods are used one class at a time, only where CUP has nothing.** So far that's only the CWR3 Scud TEL (`cwr3_o_scud`) in Scud Confiscation, where Soviet markings are accepted.
+  * Versus ep18 Lucifer still uses a BM-21 Grad for its Scud. Switching it to CWR3 would be a new call to make.
+* **Weapons and magazines aren't in the class dump.** They're checked in game with the generated `weapon_check.sqf`. Magazines are resolved from each weapon's own config, never hard-coded.
+* **Animals and goggles aren't in the dump either.** The user confirms those in game.
+* **A2 modules are dropped**: MARTA, ACE wounds, first aid, battlefield clearance, UAV manager, ALICE, SILVIE, functions manager. The user doesn't want them back.
+
+## Gear
+
+* **Eden loadouts, never gear code in inits.**
+  * Unit gear goes in `class Inventory`; crate and vehicle cargo goes in Equipment Storage (the `ammoBox` attribute). Gear in init lines isn't dedicated-server friendly.
+  * Loadouts are **vanilla/CUP only**, so the mission loads without ACE.
+  * Init code that isn't gear stays: group variables, `setGroupId`, moveIn, behaviour, `setCaptive`, crew/waypoint helpers. An init that ends up empty is removed.
+* **ACE3 items go in the `init.sqf` ACE block**, gated on `isClass (configFile >> "CfgMods" >> "ace")`, as in the user's own missions. Use the ACE item with a vanilla fallback where one exists (e.g. `ACE_MX2A` → `Rangefinder`).
+* **The Versus lobby gear pool** (`description.ext` `class Weapons/Magazines`) goes in an ammo cache 3 m from the player leader, or into the vehicle the leader starts in (`initServer.sqf`).
+* **Specific mappings the user chose**:
+
+  | A2 gear | Becomes |
+  |---|---|
+  | UMP45 | vanilla Vermin `SMG_01_F` (+ `muzzle_snds_acp` for SD) |
+  | ACE2 crew-served proxies | CUP weapon bags: M220 → `CUP_B_Tow_Gun_Bag` / `CUP_B_TOW_Tripod_Bag`; M224 → `CUP_B_M252_Gun_Bag` / `_Bipod_Bag`; M122 tripod → `CUP_B_M2_Tripod_Bag` |
+  | Javelin CLU | `CUP_launch_Javelin` |
+  | civilian assault pack | `CUP_B_CivPack_WDL` |
+  | gas masks | Contact respirators (RU → `G_AirPurifyingRespirator_02_black_F`) |
+  | `ACE_SpareBarrel`, HuntIR | only with ACE |
+  | rangefinder batteries | `ACE_UAVBattery` (with ACE) |
+  | CS grenades | skipped (A3 has none) |
+  | shell / ammo crates | `Box_NATO_AmmoVeh_F` |
+  | `ACE_SandBox` | support box with `ACE_Sandbag_empty` (ACE only) |
+  | stretcher | `ACE_bodyBag` (ACE only) |
+  | disposable launcher rockets (M136, NLAW) | dropped: the launcher carries its round |
+  | ACE2 M49 trip flare | 2 m trigger firing a vanilla `F_40mm_White` illumination flare (ACE3 has no trip flare) |
+
+* `ACE_splint` exists in game even though the ACE3 class-name wiki page leaves it out. The user's in-game word beats that page.
+
+## World and units
+
+* **Maps**:
+  * Versus uses CUP `Chernarus`, the autumn one.
+  * Versus 2 uses the regular summer `Thirsk`, not `ThirskW`. The A2 coordinates line up (Rocknoil ≈ the A2 oil refinery).
+  * Scud Confiscation uses `ProvingGrounds_PMC`, and Humbug uses `Zargabad`.
+  * Positions are copied directly: the heightmaps match.
+* **Dogs**: `Alsatian_Random_F` is the German shepherd and `Fin_random_F` the generic dog, placed on the "Ambient" side.
+* **A2 trigger sounds** are replaced with vanilla sounds (`PHT6V_fnc_sfx`).
+* **Substitutions that aren't like-for-like** are acceptable when reported. The `FLAGGED` table in `maps.py` and each report list them.
+
+## Names and endings
+
+* **Folder names**: `co@05_ace_versus_NN_<latin name>.Chernarus` and `co@05_ace_versus2_NN_<name>.Thirsk`. The episode number comes from `mission_list.csv`, and the operation name stays after the number.
+* **OnLoadName**: "Versus NN - Operation X" and "Versus 2 Ep NN - Operation X", using Fuiba's full operation names. The user wants these exactly as they are; don't change them.
+* **Versus endings** (`briefing.html`): End1 was a cheat ending and is dropped, End2 is the win and End3 the loss. For one-offs, the `win`/`lose` fields of the `OneOff` spec pick the endings.
+
+## History
+
+* **2026-12-05**:
+  * Versus (30 episodes) and Versus 2 (7) were converted. The user supplied ep03, ep04 and ep06 from another PC.
+  * Gear moved from init code to Eden loadouts.
+* **2026-12-07**:
+  * Humbug Thiefing (the user's own) and Scud Confiscation (Nouty) were converted.
+  * Puff the Magic Dragon was put on hold (see [MISSIONS.md](MISSIONS.md)).
+* **2026-12-09**:
+  * The converter, A2 sources, reference files and missions moved into this repo.
+  * In-game edits to ep01 Coeptus were kept in `@wip\`.

@@ -87,11 +87,26 @@ Notes:
 
 ## Not converted yet
 
-These A2 missions are in the source folder (`paths.SOURCE`) but haven't been converted.
+These A2 missions are in `@source\` but haven't been converted.
 
 | A2 folder | Author | Notes |
 |---|---|---|
 | `co09_chesty_01_beachhead.chernarus` … `co09_chesty_05_steamroller.chernarus` | ? | 5-mission series |
 | `co09_drug_confiscation.chernarus` | ? | |
 | `co10_truck_stop_road.takistan` | ? | |
-| `co10_puff_the_magic_dragon.takistan` | VanhA | On hold: many moving parts. It's unknown whether the A3 side has the sheep and goats it needs. |
+| `co10_puff_the_magic_dragon.takistan` | VanhA | **On hold**, see below |
+
+### Puff the Magic Dragon (on hold)
+
+* **Original**: `co10_puff_the_magic_dragon.takistan` by VanhA of ICON squad (Arma 2 OA), 10 players, Takistan.
+  * Its credits also name Shuko's taskmaster, Tajin's sheep bomb and wolffy.au's random house positions.
+* **Players**: US Army and Delta Force (`US_Soldier_*_EP1`, `US_Delta_Force_*_EP1`), with HMMWV M1151s and M2 statics.
+* **Others in the mission**: Takistani civilians, a field hospital, an Ural wreck, and animals (1 `Sheep`, 2 `Goat`, 3 `Hen`).
+* **Why it was skipped (2026-12-07)**: it has many moving parts beyond what the converter handles.
+  * SQS intro and outro (`scripts\alku.sqf` → `intro.sqs` with `playMusic`; `Outro.sqs`).
+  * The sheep bomb (`scripts\baa.sqf`): a placed PipeBomb satchel is replaced by a live sheep carrying the bomb (`sheepmove.sqf` moves it).
+  * A car bomb (`scripts\pam.sqf`): only a Takistani civilian woman can drive it, and it blows on a 30 s timer through `explosion.sqf`.
+  * `scripts\eject.sqf` (a group ejects from its vehicle), `osui.sqf` (a group stops being captive) and `ammo.sqf`.
+  * crB random house-position and teleport scripts (`crB_scripts\`).
+  * `VanhA.h`: a logo overlay (`Images\pic2.paa`).
+* **Before picking it up**: confirm in game which sheep, goat and hen classes Arma 3 (vanilla or CUP) has, since the class dump has no animals. Then ask the user. It would be a `OneOff`, with the scripts ported by hand.
