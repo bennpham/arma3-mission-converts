@@ -67,5 +67,5 @@ This is the same commit style as `..\arma3-cia-missions`: the subject is `Add` /
 ## Environment
 
 * Windows. Run Python as `py -3` from **PowerShell**: `python` and Git Bash's `py` are Windows Store stubs. The only third-party package needed is Pillow.
-* Mission folders are `<name>.<worldName>`, with the A3 worldName: `Chernarus`, `Thirsk`, `Zargabad`, `ProvingGrounds_PMC` (CUP Terrains).
+* Mission folders are `<name>.<worldName>`, with the A3 worldName: `Chernarus`, `Zargabad`, `ProvingGrounds_PMC` (CUP Terrains) and `Thirsk`.
 * Mods: CBA_A3, CUP Terrains/Units/Vehicles/Weapons, ACE3 (optional), and Cold War Rearmed III for the Scud only.
