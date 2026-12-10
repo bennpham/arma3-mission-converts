@@ -1,0 +1,12 @@
+# Untouched converter output waiting to be worked on (move to missions\ to track it)
+@wip/
+
+# Converter output, if paths.OUT is ever pointed inside the repo
+output/
+
+# Python
+__pycache__/
+*.pyc
+
+# Parsed Arma 3 config cache (~11 MB): rebuilt by scripts\a2a3\a3cfg.py
+scripts/a2a3/a3cfg_cache.json
