@@ -1,0 +1,28 @@
+overviewPicture = "images\loadscreen.jpg";
+author="Fuiba (A3 port: Phantom Six)";
+loadScreen = "images\loadscreen.jpg";
+OnLoadName = "Versus 01 - Operation Coeptus";
+OnLoadMission ="Eliminate HTV on Skalisty island";
+debriefing = 1;
+
+allowFunctionsRecompile = 1;
+
+class Header
+{
+  gameType = Coop;
+  minPlayers = 1;
+  maxPlayers = 5;
+  playerCountMultipleOf = 1;
+};
+
+respawn = "SIDE";
+respawnDelay = 5;
+
+class CfgDebriefing
+{
+	#include "debriefing.hpp"
+};
+
+class CfgFunctions {
+	#include "functions\common.hpp"
+};
