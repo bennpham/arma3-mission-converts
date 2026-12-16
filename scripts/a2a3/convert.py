@@ -884,7 +884,7 @@ class Converter:
                 a.add("timeout", [s.get("timeoutMin", 0), s.get("timeoutMid", 0), s.get("timeoutMax", 0)])
             if s.get("interruptable"):
                 a.add("interuptable", 1)
-            if s.get("repeating"):
+            if s.get("repeating") or det:  # the user's FHQ detection trigger is always repeatable
                 a.add("repeatable", 1)
             if by:
                 a.add("activationBy", by)
@@ -912,7 +912,7 @@ class Converter:
     def fhq_detection(self, by: Optional[str], atype: Optional[str], cond: str, act: str,
                       where: str) -> Optional[Tuple[str, None, str, str]]:
         """A2 "detected by" trigger on the players' side -> the user's FHQ detection trigger:
-        present-by the detecting side, condition [FHQ_playableUnits, thisList] call
+        repeatable, present-by the detecting side, condition [FHQ_playableUnits, thisList] call
         FHQ_fnc_detectedBy (any detector in the area knows about a player), and every simple
         flag it sets is broadcast. knowsAbout is only reliable where the AI is local, so the
         publicVariable carries the server's result to the clients."""
