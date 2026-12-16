@@ -75,6 +75,13 @@ PLAYABLE_KINDS = {"PLAY CDG", "PLAY C", "PLAY CD", "PLAY CG", "PLAY D", "PLAY G"
 SFX_KINDS = [(r"alarm", "alarm"), (r"radiomusic|music", "radio"), (r"owl", "owl"),
              (r"pain|suffering|scream", "pain")]
 AIR_PLANE = re.compile(r"A10|F35|Su25|Su34|C130|L39|AN2|MQ9|MV22", re.I)
+# A2 "detected by <side>" activation -> the detecting side (FHQ detection triggers)
+DETECTED_BY = {"WEST D": "WEST", "EAST D": "EAST", "GUER D": "GUER", "CIV D": "CIV"}
+# global flag assignments in trigger code: "alarm = 1", "qrf = true" (not ==, !=, <=, >=, _locals)
+FLAG_ASSIGN = re.compile(r"(?<![\w.=!<>])([A-Za-z]\w*)\s*=(?!=)\s*([^;]+)")
+FLAG_SET = re.compile(r"(?<![\w.=!<>])([A-Za-z]\w*)\s*=(?!=)\s*(?:true|false|-?\d+)\b", re.I)
+# a trigger that ends the mission with the loader's "win" ending
+WIN_END = re.compile(r'\["win"\]\s*(?:remoteExecCall\s*\[\s*"BIS_fnc_endMission"|call\s+BIS_fnc_endMission)')
 FACTION_MARKER_COLOR = {"Faction_INS": "ColorRed", "Faction_GUE": "ColorGreen",
                         "Faction_CDF": "ColorBlue", "Faction_TKM_EP1": "ColorRed"}
 MARKER_TYPES = dict(maps.MARKER_TYPES, Faction_BritishArmedForces_BAF="flag_UK",
@@ -852,6 +859,11 @@ class Converter:
                 end = '["win"] remoteExecCall ["BIS_fnc_endMission"]' if ttype == "END2" \
                     else '["lose", false] remoteExecCall ["BIS_fnc_endMission"]'
                 act = (act + " " if act else "") + end + ";"
+            by = s.get("activationBy")
+            atype = s.get("activationType")
+            det = self.fhq_detection(by, atype, cond, act, where)
+            if det:
+                by, atype, cond, act = det
             a = Cls()
             if s.get("name") and ident(s["name"]):
                 a.add("name", s["name"])
@@ -863,7 +875,6 @@ class Converter:
                 a.add("onActivation", act)
             if s.get("expDesactiv"):
                 a.add("onDeactivation", self.xl(s["expDesactiv"], where))
-            by = s.get("activationBy")
             default = 50 if by else 0
             a.add("sizeA", s.get("a", default))
             a.add("sizeB", s.get("b", default))
@@ -877,8 +888,8 @@ class Converter:
                 a.add("repeatable", 1)
             if by:
                 a.add("activationBy", by)
-            if s.get("activationType") and s["activationType"] != "PRESENT":
-                a.add("activationType", s["activationType"])
+            if atype and atype != "PRESENT":
+                a.add("activationType", atype)
             if ttype == "SWITCH":
                 a.add("type", "SWITCH")
             eid = self.id()
@@ -895,7 +906,69 @@ class Converter:
                 self.wp_links[int(l)].append(("trg", eid))
             out.append(c)
             self.rep.counts_out["triggers"] += 1
+        self.fhq_win_conditions(out)
         return out
+
+    def fhq_detection(self, by: Optional[str], atype: Optional[str], cond: str, act: str,
+                      where: str) -> Optional[Tuple[str, None, str, str]]:
+        """A2 "detected by" trigger on the players' side -> the user's FHQ detection trigger:
+        present-by the detecting side, condition [FHQ_playableUnits, thisList] call
+        FHQ_fnc_detectedBy (any detector in the area knows about a player), and every simple
+        flag it sets is broadcast. knowsAbout is only reliable where the AI is local, so the
+        publicVariable carries the server's result to the clients."""
+        detector = DETECTED_BY.get(atype or "")
+        if not detector or by not in {p["u"].get("side") for p in self.players}:
+            return None
+        call = "[FHQ_playableUnits, thisList] call FHQ_fnc_detectedBy"
+        if re.fullmatch(r"\s*this\s*;?\s*", cond):
+            cond = call
+        else:
+            cond = re.sub(r"\bthis\b", f"({call})", cond)
+        flags = [v for v in dict.fromkeys(FLAG_SET.findall(act))
+                 if not re.search(rf'publicVariable\s+"{re.escape(v)}"', act, re.I)]
+        if flags:
+            act = act.rstrip()
+            act = (act if act.endswith(";") else act + ";") + "".join(
+                f' publicVariable "{v}";' for v in flags)
+        self.note(where, f"A2 '{by}' {atype} trigger -> FHQ detection ({detector} present, "
+                         "FHQ_fnc_detectedBy on FHQ_playableUnits)")
+        self.rep.substituted["detected-by trigger -> FHQ_fnc_detectedBy"] += 1
+        return detector, None, cond, act
+
+    def fhq_win_conditions(self, triggers: List[Cls]):
+        """A win trigger whose condition only ANDs objective flags (obj1 && obj2, or
+        VictoryCondition1 == 1 AND ...) -> [tasks] call FHQ_fnc_ttAreTasksSuccessful, as in the
+        user's template. Each flag has to be set only by triggers that also mark one and the same
+        task succeeded; anything else leaves the condition alone."""
+        flag_task: Dict[str, Optional[Tuple[str, str]]] = {}
+        for c in triggers:
+            act = c.get("Attributes").get("onActivation") or ""
+            done = re.findall(r'\["(\w+)", "succeeded"\] call FHQ_fnc_ttSetTaskState', act)
+            for flag, val in FLAG_ASSIGN.findall(act):
+                val = val.strip().lower()
+                ok = val in ("true", "1") and len(set(done)) == 1
+                got = (done[0], val) if ok else None
+                flag_task[flag] = got if flag_task.get(flag, got) == got else None
+        for c in triggers:
+            a = c.get("Attributes")
+            if not WIN_END.search(a.get("onActivation") or ""):
+                continue
+            cond = a.get("condition") or ""
+            tasks = []
+            for term in re.split(r"\s*(?:&&|\band\b)\s*", cond.strip().rstrip(";").strip(), flags=re.I):
+                m = re.fullmatch(r"\(?\s*(\w+)(\s*==\s*1)?\s*\)?", term)
+                ft = flag_task.get(m.group(1)) if m else None
+                if not ft or (ft[1] == "1") != bool(m.group(2)) or ft[0] in tasks:
+                    tasks = []
+                    break
+                tasks.append(ft[0])
+            if not tasks:
+                continue
+            new = "[" + ", ".join(f'"{t}"' for t in tasks) + "] call FHQ_fnc_ttAreTasksSuccessful"
+            a.pairs = [(k, new if k == "condition" else v) for k, v in a.pairs]
+            self.note(f"trigger {a.get('text') or a.get('name') or 'win'}",
+                      f"win condition '{cond}' -> FHQ_fnc_ttAreTasksSuccessful")
+            self.rep.substituted["objective-flag win condition -> FHQ_fnc_ttAreTasksSuccessful"] += 1
 
     # ---------------- connections ----------------
     def resolve_links(self):

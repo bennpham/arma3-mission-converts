@@ -4,7 +4,7 @@ The converter reads an unpacked Arma 2 (OA / CO) mission folder and writes a com
 
 * **mission.sqm**: Eden format, version 54. Every unit, vehicle and object is remapped to a CUP or vanilla class.
 * **Eden loadouts**: unit gear goes in `class Inventory` and crate/vehicle gear in Equipment Storage.
-* **FHQ TaskTracker briefing and tasks**: the triggers set the task states.
+* **FHQ TaskTracker briefing and tasks**: the triggers set the task states. Objective-flag win conditions become `FHQ_fnc_ttAreTasksSuccessful`, and A2 "detected by" triggers become the FHQ `FHQ_fnc_detectedBy` trigger (see [DECISIONS.md](DECISIONS.md)).
 * **Loader files**: `description.ext`, `debriefing.hpp`, `init.sqf` with an ACE3 block, and the infotext.
 * **A report** listing everything that was substituted, dropped or needs a look by hand.
 
