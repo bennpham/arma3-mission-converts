@@ -80,8 +80,58 @@ DETECTED_BY = {"WEST D": "WEST", "EAST D": "EAST", "GUER D": "GUER", "CIV D": "C
 # global flag assignments in trigger code: "alarm = 1", "qrf = true" (not ==, !=, <=, >=, _locals)
 FLAG_ASSIGN = re.compile(r"(?<![\w.=!<>])([A-Za-z]\w*)\s*=(?!=)\s*([^;]+)")
 FLAG_SET = re.compile(r"(?<![\w.=!<>])([A-Za-z]\w*)\s*=(?!=)\s*(?:true|false|-?\d+)\b", re.I)
-# a trigger that ends the mission with the loader's "win" ending
-WIN_END = re.compile(r'\["win"\]\s*(?:remoteExecCall\s*\[\s*"BIS_fnc_endMission"|call\s+BIS_fnc_endMission)')
+# a task marked succeeded in trigger / waypoint code
+TASK_DONE = re.compile(r'\["(\w+)", "succeeded"\] call FHQ_fnc_ttSetTaskState')
+
+
+def unwrap(s: str) -> str:
+    """Strip brackets that enclose the whole expression: "((a) && b)" -> "(a) && b"."""
+    s = s.strip()
+    while s.startswith("(") and s.endswith(")"):
+        depth, q = 0, ""
+        for i, ch in enumerate(s):
+            if q:
+                q = "" if ch == q else q
+            elif ch in "\"'":
+                q = ch
+            elif ch == "(":
+                depth += 1
+            elif ch == ")":
+                depth -= 1
+                if depth == 0 and i < len(s) - 1:
+                    return s
+        s = s[1:-1].strip()
+    return s
+
+
+def split_and(cond: str) -> Optional[List[str]]:
+    """The top-level AND terms of an SQF condition (&& / and), or None if it has a top-level OR."""
+    s = unwrap(cond.strip().rstrip(";"))
+    parts, cur, depth, q, i = [], "", 0, "", 0
+    while i < len(s):
+        ch = s[i]
+        if q:
+            q = "" if ch == q else q
+        elif ch in "\"'":
+            q = ch
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif depth == 0:
+            if s.startswith("||", i) or re.match(r"(?<!\w)or\b", s[i:i + 3], re.I) and \
+                    (i == 0 or not (s[i - 1].isalnum() or s[i - 1] == "_")):
+                return None
+            two = s.startswith("&&", i)
+            word = re.match(r"and\b", s[i:i + 4], re.I) and (i == 0 or not (s[i - 1].isalnum() or s[i - 1] == "_"))
+            if two or word:
+                parts.append(cur.strip())
+                cur, i = "", i + (2 if two else 3)
+                continue
+        cur += ch
+        i += 1
+    parts.append(cur.strip())
+    return [p for p in parts if p]
 FACTION_MARKER_COLOR = {"Faction_INS": "ColorRed", "Faction_GUE": "ColorGreen",
                         "Faction_CDF": "ColorBlue", "Faction_TKM_EP1": "ColorRed"}
 MARKER_TYPES = dict(maps.MARKER_TYPES, Faction_BritishArmedForces_BAF="flag_UK",
@@ -272,6 +322,11 @@ class Converter:
         self.leader: Optional[dict] = None
         self.names_used: set = set()
         self.ace_lines: List[str] = []  # init.sqf ACE block (units and crates)
+        self.task_flags: set = set()    # objective flags replaced by FHQ task state
+        # A2 "Flying" empty aircraft whose pilot gets in by a moveInDriver init: Eden crew instead
+        self.fly_pilot: Dict[str, int] = {}     # aircraft name (lower) -> the pilot's A2 id
+        self.fly_side: Dict[str, str] = {}      # aircraft name (lower) -> the pilot's A3 side
+        self.fly_links: List[Tuple[Cls, int]] = []  # crew links still waiting for the aircraft id
 
     def id(self) -> int:
         n = self.nid
@@ -525,6 +580,10 @@ class Converter:
                 callsign = cs.group(1)
         for u in units:
             init_src = u.get("init", "")  # this unit's own init (not the callsign scan's last one)
+            flies = [v for v, pid in self.fly_pilot.items() if "id" in u and pid == int(u["id"])]
+            if flies:
+                init_src = re.sub(rf"\bthis\s+moveindriver\s+{flies[0]}\b\s*;?\s*", "", init_src,
+                                  count=1, flags=re.I).strip()
             a2cls = u["vehicle"]
             kind, a3 = self.map_class(a2cls)
             where = f"{group_ref} {u.get('text') or a2cls}"
@@ -562,8 +621,15 @@ class Converter:
                     if u.get("player") in PLAYER_KINDS or (u.get("leader") and not self.leader):
                         self.leader = {"name": name, "u": u, "init": init_src}
                 c, eid = self.object_entity(u, a3, a3side, 7 if first else 5, attrs)
-                if u.get("special") == "FLY" and "movein" not in init_src.lower():
+                if u.get("special") == "FLY" and "movein" not in init_src.lower() and not flies:
                     self.note(where, "unit set to FLY in A2 (paradrop?); placed at its map position")
+                if flies:
+                    a2v = next(v for v in a2sqm.items(self.m.get("Vehicles"))
+                               if (v.get("text") or "").lower() == flies[0])
+                    link = Cls(("linkID", len(crew_links)), ("item0", eid), ("item1", -1),
+                               ("CustomData", Cls(("role", 1))))
+                    crew_links.append(link)
+                    self.fly_links.append((link, int(a2v["id"])))
                 self.sync_later(u, eid)
                 ents.append(c)
                 self.rep.counts_out["units"] += 1
@@ -782,19 +848,32 @@ class Converter:
             # boxes whose A2 contents came from the class: empty storage + ACE items from init.sqf
             fill = maps.CARGO_FILL.get(a2cls)
             init, storage = self.vehicle_gear(u, a3, where, name, fill)
+            crewed = (u.get("text") or "").lower() in self.fly_pilot
+            pos = None
             if u.get("special") == "FLY" and \
                     (classdb.vehicle(a3)["vehicleClass"] or "").lower() in ("air", "autonomous"):
-                # A2 "Flying" aircraft crewed by a unit's moveIn init: start it in the air
                 m = re.search(r"flyinheight\s+(\d+)", u.get("init", ""), re.I)
                 alt = max(30, int(m.group(1))) if m else 150
-                fly = f"if (isServer) then {{[this, {alt}] call PHT6V_fnc_flyStart}}"
-                init = f"{init}; {fly}" if init else fly
-                self.note(where, f"A2 FLY aircraft: lifted to {alt} m and started once its pilot is in")
+                if crewed:
+                    # crewed in Eden and placed in the air: Eden starts it flying
+                    init = re.sub(r"\b\w+\s+flyinheight\s+\d+\s*;?\s*", "", init or "", flags=re.I)
+                    init = re.sub(r";\s*;", ";", init).strip()
+                    pos = pos3(u["position"])
+                    pos[1] = max(pos[1], 0) + alt
+                    self.note(where, f"A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, "
+                                     f"placed {alt} m up so it starts flying")
+                else:
+                    # no pilot found: start it in the air once somebody is at the controls
+                    fly = f"if (isServer) then {{[this, {alt}] call PHT6V_fnc_flyStart}}"
+                    init = f"{init}; {fly}" if init else fly
+                    self.note(where, f"A2 FLY aircraft: lifted to {alt} m and started once its pilot is in")
             attrs = self.unit_attrs({k: v for k, v in u.items() if k not in ("player", "rank", "skill")},
                                     init, name, skill=False)
             # animals are "Ambient" objects in Eden, like the user's own missions
             oside = "Ambient" if a3 in maps.ANIMALS else "Empty"
-            c, eid = self.object_entity(u, a3, oside, 4, attrs, extra=storage)
+            if crewed:
+                oside = self.fly_side[u["text"].lower()]
+            c, eid = self.object_entity(u, a3, oside, 6 if crewed else 4, attrs, extra=storage, pos=pos)
             self.sync_later(u, eid)
             out.append(c)
             self.rep.counts_out["empty objects"] += 1
@@ -906,7 +985,6 @@ class Converter:
                 self.wp_links[int(l)].append(("trg", eid))
             out.append(c)
             self.rep.counts_out["triggers"] += 1
-        self.fhq_win_conditions(out)
         return out
 
     def fhq_detection(self, by: Optional[str], atype: Optional[str], cond: str, act: str,
@@ -935,40 +1013,168 @@ class Converter:
         self.rep.substituted["detected-by trigger -> FHQ_fnc_detectedBy"] += 1
         return detector, None, cond, act
 
-    def fhq_win_conditions(self, triggers: List[Cls]):
-        """A win trigger whose condition only ANDs objective flags (obj1 && obj2, or
-        VictoryCondition1 == 1 AND ...) -> [tasks] call FHQ_fnc_ttAreTasksSuccessful, as in the
-        user's template. Each flag has to be set only by triggers that also mark one and the same
-        task succeeded; anything else leaves the condition alone."""
-        flag_task: Dict[str, Optional[Tuple[str, str]]] = {}
-        for c in triggers:
-            act = c.get("Attributes").get("onActivation") or ""
-            done = re.findall(r'\["(\w+)", "succeeded"\] call FHQ_fnc_ttSetTaskState', act)
-            for flag, val in FLAG_ASSIGN.findall(act):
+    def fhq_task_flags(self, top: List[Cls]):
+        """Objective flags -> FHQ task state, as in the user's template. A flag qualifies when
+        * every place that sets it (a trigger's onActivation, a waypoint's expActiv) sets it to
+          1/true together with a task succeeded, and nothing else assigns it;
+        * at least one task is set succeeded everywhere it is set, and only ever together with
+          it: the flag is then exactly "those tasks succeeded";
+        * it is only read as a term ANDed into trigger and waypoint conditions: flag == 1, or the
+          bare flag when it is a true/false one.
+        Then the flag terms of each condition become one [tasks] call FHQ_fnc_ttAreTasksSuccessful
+        (after the condition's other terms), and the flag's assignments and publicVariables go.
+        A flag set with a task that doesn't qualify is left alone and reported."""
+        slots: List[Tuple[Cls, str, str]] = []   # (class, key, cond / act / other)
+
+        def walk(c: Cls, owner: Optional[str] = None):
+            dt = c.get("dataType")
+            for k, v in c.pairs:
+                if isinstance(v, Cls):
+                    walk(v, dt if k == "Attributes" else None)
+                elif isinstance(v, Items):
+                    for it in v:
+                        walk(it)
+                elif isinstance(v, str):
+                    trg, wp = owner == "Trigger", dt == "Waypoint"
+                    if (trg and k == "condition") or (wp and k == "expCond"):
+                        slots.append((c, k, "cond"))
+                    elif (trg and k == "onActivation") or (wp and k == "expActiv"):
+                        slots.append((c, k, "act"))
+                    else:
+                        slots.append((c, k, "other"))
+
+        for c in top:
+            walk(c)
+
+        names: Dict[str, str] = {}
+        vals: Dict[str, str] = {}
+        blocks: Dict[str, Optional[List[Tuple[str, ...]]]] = {}   # flag -> tasks of each place setting it
+        task_blocks: Dict[str, List[set]] = collections.defaultdict(list)
+        for c, k, kind in slots:
+            code = c.get(k)
+            if kind == "cond":
+                continue
+            tasks = tuple(dict.fromkeys(TASK_DONE.findall(code))) if kind == "act" else ()
+            here = set()
+            for flag, val in FLAG_ASSIGN.findall(code):
+                lf = flag.lower()
+                names.setdefault(lf, flag)
                 val = val.strip().lower()
-                ok = val in ("true", "1") and len(set(done)) == 1
-                got = (done[0], val) if ok else None
-                flag_task[flag] = got if flag_task.get(flag, got) == got else None
-        for c in triggers:
-            a = c.get("Attributes")
-            if not WIN_END.search(a.get("onActivation") or ""):
+                ok = bool(tasks) and val in ("1", "true") and vals.setdefault(lf, val) == val
+                if not ok:
+                    blocks[lf] = None
+                    continue
+                here.add(lf)
+                if blocks.get(lf, []) is not None:
+                    blocks[lf] = blocks.get(lf, []) + [tasks]
+            for t in tasks:
+                task_blocks[t].append(here)
+
+        # the flag stands for the tasks set everywhere it is set, and only ever set with it
+        sets: Dict[str, Tuple[Tuple[str, ...], str]] = {}
+        why: Dict[str, str] = {}
+        for lf, bl in blocks.items():
+            if bl is None:
+                if any(lf in b for bs in task_blocks.values() for b in bs):
+                    why[lf] = "it is also set without a task, or to another value"
                 continue
-            cond = a.get("condition") or ""
-            tasks = []
-            for term in re.split(r"\s*(?:&&|\band\b)\s*", cond.strip().rstrip(";").strip(), flags=re.I):
-                m = re.fullmatch(r"\(?\s*(\w+)(\s*==\s*1)?\s*\)?", term)
-                ft = flag_task.get(m.group(1)) if m else None
-                if not ft or (ft[1] == "1") != bool(m.group(2)) or ft[0] in tasks:
-                    tasks = []
-                    break
-                tasks.append(ft[0])
-            if not tasks:
+            own = [t for t in bl[0] if all(t in b for b in bl) and all(lf in b for b in task_blocks[t])]
+            if own:
+                sets[lf] = (tuple(own), vals[lf])
+            else:
+                why[lf] = "each of its tasks is also set succeeded without it"
+        live = set(sets)
+
+        def word(lf: str) -> re.Pattern:
+            return re.compile(rf"(?<!\w){re.escape(names[lf])}\b", re.I)
+
+        def strip_sets(code: str, lf: str) -> str:
+            n = re.escape(names[lf])
+            code = re.sub(rf'(?<![\w.=!<>"]){n}\s*=(?!=)\s*(?:1|true)\b\s*(?:;\s*|$)', "", code, flags=re.I)
+            return re.sub(rf'publicVariable\s+"{n}"\s*(?:;\s*|$)', "", code, flags=re.I)
+
+        def flag_term(term: str, lf: str) -> Optional[bool]:
+            """True: the term is the flag test (False: the A2 'flag = 1' typo); None: not a test."""
+            n, t = re.escape(names[lf]), unwrap(term)
+            if sets[lf][1] == "1":
+                if re.fullmatch(rf"{n}\s*==\s*1", t, re.I):
+                    return True
+                if re.fullmatch(rf"{n}\s*=\s*1", t, re.I):
+                    return False
+            elif re.fullmatch(n, t, re.I):
+                return True
+            return None
+
+        # every read has to be one of those condition terms
+        for c, k, kind in slots:
+            code = c.get(k)
+            for lf in sorted(live - set(why)):
+                if not word(lf).search(code):
+                    continue
+                if kind == "other":
+                    why[lf] = f"it is read in {k}"
+                elif kind == "act":
+                    if word(lf).search(strip_sets(code, lf)):
+                        why[lf] = "it is read in trigger or waypoint code"
+                else:
+                    parts = split_and(code)
+                    if parts is None:
+                        why[lf] = f"condition '{code}' is not a plain AND"
+                    elif any(word(lf).search(p) and flag_term(p, lf) is None for p in parts):
+                        why[lf] = f"condition '{code}' tests it another way"
+        live -= set(why)
+        # set with its tasks but never read: nothing to rewrite, the assignments just go
+        for lf in sorted(why):
+            if blocks.get(lf) and lf not in sets and not any(
+                    word(lf).search(strip_sets(c.get(k), lf) if kind == "act" else c.get(k))
+                    for c, k, kind in slots):
+                sets[lf] = ((), vals[lf])
+                live.add(lf)
+                del why[lf]
+        for lf in sorted(why):
+            self.note("FHQ tasks", f"flag {names[lf]} left as is: {why[lf]}")
+        self.task_flags = {names[lf] for lf in live}
+        if not live:
+            return
+
+        used = collections.Counter()
+        for c, k, kind in slots:
+            code = c.get(k)
+            if not any(word(lf).search(code) for lf in live):
                 continue
-            new = "[" + ", ".join(f'"{t}"' for t in tasks) + "] call FHQ_fnc_ttAreTasksSuccessful"
-            a.pairs = [(k, new if k == "condition" else v) for k, v in a.pairs]
-            self.note(f"trigger {a.get('text') or a.get('name') or 'win'}",
-                      f"win condition '{cond}' -> FHQ_fnc_ttAreTasksSuccessful")
-            self.rep.substituted["objective-flag win condition -> FHQ_fnc_ttAreTasksSuccessful"] += 1
+            if kind == "act":
+                for lf in sorted(live):
+                    code = strip_sets(code, lf)
+                code = code.strip()
+                if code:
+                    c.pairs = [(kk, code if kk == k else v) for kk, v in c.pairs]
+                else:
+                    c.pairs = [(kk, v) for kk, v in c.pairs if kk != k]
+                continue
+            tasks, rest = [], []
+            for p in split_and(code):
+                hit = [lf for lf in sorted(live) if word(lf).search(p)]
+                if not hit:
+                    rest.append(p)
+                    continue
+                if flag_term(p, hit[0]) is False:
+                    self.note("FHQ tasks", f"condition '{code}' sets {names[hit[0]]} instead of "
+                                           f"comparing it (A2 typo); read as {names[hit[0]]} == 1")
+                used[hit[0]] += 1
+                tasks += [t for t in sets[hit[0]][0] if t not in tasks]
+            call = "[" + ", ".join(f'"{t}"' for t in tasks) + "] call FHQ_fnc_ttAreTasksSuccessful"
+            new = " && ".join(rest + ["{" + call + "}"]) if rest else call
+            c.pairs = [(kk, new if kk == k else v) for kk, v in c.pairs]
+        for lf in sorted(live):
+            if not sets[lf][0]:
+                self.note("FHQ tasks", f"flag {names[lf]} is never read: its assignments and "
+                                       "publicVariable removed")
+                self.rep.substituted["unread objective flag removed"] += 1
+                continue
+            self.note("FHQ tasks", f"flag {names[lf]} -> state of {', '.join(sets[lf][0])}: "
+                                   f"{used[lf]} condition(s) now FHQ_fnc_ttAreTasksSuccessful, "
+                                   "its assignments and publicVariable removed")
+            self.rep.substituted["objective flag -> FHQ task state"] += 1
 
     # ---------------- connections ----------------
     def resolve_links(self):
@@ -1057,9 +1263,32 @@ class Converter:
         return out
 
     # ---------------- whole file ----------------
+    def find_fly_pilots(self):
+        """A2 empty aircraft set to "Flying" with a unit that gets in by `this moveInDriver X`:
+        the pilot becomes the aircraft's Eden crew (crew link) and the aircraft is placed in the
+        air on the pilot's side, so Eden starts it flying. No moveIn init, no flyStart."""
+        air = {}
+        for u in a2sqm.items(self.m.get("Vehicles")):
+            kind, a3 = self.map_class(u["vehicle"])
+            if u.get("special") == "FLY" and kind == "vehicle" and u.get("text") and \
+                    (classdb.vehicle(a3)["vehicleClass"] or "").lower() in ("air", "autonomous"):
+                air[u["text"].lower()] = u
+        for g in a2sqm.items(self.m.get("Groups")):
+            for u in a2sqm.items(g.get("Vehicles")):
+                if self.map_class(u["vehicle"])[0] != "man":
+                    continue
+                m = re.search(r"\bthis\s+moveindriver\s+(\w+)", u.get("init", ""), re.I)
+                v = m.group(1).lower() if m else None
+                if v in air and v not in self.fly_pilot:
+                    self.fly_pilot[v] = int(u["id"])
+                    self.fly_side[v] = SIDES.get(g.get("side", "EMPTY"), "Empty")
+
     def build(self, overview: str, max_players: int, cache_target: Optional[str]) -> str:
+        self.find_fly_pilots()
         groups = self.convert_groups()
         empties = self.convert_empty()
+        for link, a2vid in self.fly_links:
+            link.pairs = [(k, self.a2id[a2vid] if k == "item1" else v) for k, v in link.pairs]
         markers = self.convert_markers()
         triggers = self.convert_triggers()
         self.finish_attachments()
@@ -1083,6 +1312,7 @@ class Converter:
         if self.trip_flares:
             top.append(layer("A2 trip flares", self.trip_flares))
         top += extra
+        self.fhq_task_flags(top)
 
         intel = self.m.get("Intel", {})
         lp = pos3(self.leader["u"]["position"]) if self.leader else [7000, 0, 7000]
@@ -1353,7 +1583,9 @@ def convert_mission(src: Path, nn: int, csv_desc: str, reports: List[Report]) ->
                      description=lose[1], picture_background="images\\versus.jpg"),
     ]
 
-    write_loader_files(target, cfg, conv, "Fuiba", True, [(v, "0") for v in mission_flags(src)])
+    gone = {f.lower() for f in conv.task_flags}
+    write_loader_files(target, cfg, conv, "Fuiba", True,
+                       [(v, "0") for v in mission_flags(src) if v.lower() not in gone])
 
     # ---- initServer.sqf ----
     lines = ["// In case FHQ_playableUnits isn't init in time and cause script error", "playerList = [];"]
@@ -1626,7 +1858,8 @@ def convert_oneoff(spec: OneOff, reports: List[Report]) -> Report:
         DebriefEntry(classname="lose", title=lose[0], subtitle=spec.title, description=lose[1],
                      picture_background=pic),
     ]
-    flags = [(v, "false") for v in bool_flags(src)]
+    gone = {f.lower() for f in conv.task_flags}
+    flags = [(v, "false") for v in bool_flags(src) if v.lower() not in gone]
     write_loader_files(target, cfg, conv, spec.original_author, spec.ported, flags)
 
     lines = ["// In case FHQ_playableUnits isn't init in time and cause script error", "playerList = [];"]

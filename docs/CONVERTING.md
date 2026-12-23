@@ -4,7 +4,7 @@ The converter reads an unpacked Arma 2 (OA / CO) mission folder and writes a com
 
 * **mission.sqm**: Eden format, version 54. Every unit, vehicle and object is remapped to a CUP or vanilla class.
 * **Eden loadouts**: unit gear goes in `class Inventory` and crate/vehicle gear in Equipment Storage.
-* **FHQ TaskTracker briefing and tasks**: the triggers set the task states. Objective-flag win conditions become `FHQ_fnc_ttAreTasksSuccessful`, and A2 "detected by" triggers become the FHQ `FHQ_fnc_detectedBy` trigger (see [DECISIONS.md](DECISIONS.md)).
+* **FHQ TaskTracker briefing and tasks**: the triggers set the task states. Objective flags (`VictoryConditionN == 1` and the like) become `FHQ_fnc_ttAreTasksSuccessful` in every trigger and waypoint condition, and the flags are removed, and A2 "detected by" triggers become the FHQ `FHQ_fnc_detectedBy` trigger (see [DECISIONS.md](DECISIONS.md)).
 * **Loader files**: `description.ext`, `debriefing.hpp`, `init.sqf` with an ACE3 block, and the infotext.
 * **A report** listing everything that was substituted, dropped or needs a look by hand.
 
@@ -179,7 +179,12 @@ Things to look at first in Eden:
 * **Tasks and markers**: task destinations, and any briefing links whose markers were removed.
 * **Vehicles**:
   * The crews of crewed vehicles are completed at mission start by `PHT6V_fnc_crewVehicle`.
-  * Aircraft that started flying in A2 start through `PHT6V_fnc_flyStart`.
+  * Aircraft that started flying in A2 with a `this moveInDriver X` pilot (the Versus extraction helicopters):
+    * The pilot is the aircraft's Eden crew (a crew link), with no moveIn init.
+    * The aircraft is on the pilot's side, placed at its `flyInHeight` (default 150 m) above the surface, so Eden starts it flying.
+    * Its init loses `flyInHeight` and has no `PHT6V_fnc_flyStart`.
+    * Gunner and cargo `moveIn` inits are kept.
+    * A flying aircraft with no such pilot still goes through `PHT6V_fnc_flyStart`.
 * **Triggers**: A2 sound effects become `PHT6V_fnc_sfx` stand-ins.
 * **Time, date and weather**: these come from the A2 `Intel` class.
 

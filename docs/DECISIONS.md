@@ -78,7 +78,13 @@ These are the calls made on how a port should look, collected from the Claude se
 * **OnLoadName**: "Versus NN - Operation X" and "Versus 2 Ep NN - Operation X", using Fuiba's full operation names. The user wants these exactly as they are; don't change them.
 * **Triggers use the user's FHQ template forms**:
   * An A2 "detected by" trigger (`activationType="EAST D"` etc.) whose detected side is the players' side becomes the template's detection trigger. It is **repeatable** and activated by the detecting side being **present**, with the condition `[FHQ_playableUnits, thisList] call FHQ_fnc_detectedBy`, and every simple flag it sets also gets a `publicVariable`. It fires once any detector inside the area knows about any player, wherever the players are, so shooting into the area from outside still sets it off.
-  * A win trigger whose condition only ANDs objective flags (`obj1 && obj2`, `VictoryCondition1 == 1 AND ...`) becomes `["task1", ...] call FHQ_fnc_ttAreTasksSuccessful`. This applies only when each flag is set by triggers that also mark one and the same task succeeded.
+  * **Objective flags become FHQ task state** (`VictoryConditionN`, `obj1`, ...). The user doesn't want the A2 flags kept where a task already says the same thing.
+    * Every trigger and waypoint condition that ANDs flags gets one `["task1", ...] call FHQ_fnc_ttAreTasksSuccessful` in their place, after its other terms: `this && {["task1", "task2"] call FHQ_fnc_ttAreTasksSuccessful}`. A condition made only of flags becomes the call alone.
+    * The flags' assignments, `publicVariable`s and `init.sqf` defaults are removed.
+    * A flag qualifies only when it is exactly "these tasks succeeded": every place that sets it (trigger or waypoint) sets it to 1/true together with at least one task that is never set succeeded anywhere else. It must also only be read as `flag == 1` (or the bare flag, for true/false ones) in an AND.
+    * Anything else keeps its flag, and the report says why. Examples: a flag reset to 0 (ep12), or two flags that both mark the same task (ep08, ep10, ep13, Versus 2 ep03).
+    * A flag that is set with its task but never read is just removed.
+    * The A2 typo `flag = 1` in a condition (ep02's armour column) is read as `flag == 1`.
 * **Versus endings** (`briefing.html`): End1 was a cheat ending and is dropped, End2 is the win and End3 the loss. For one-offs, the `win`/`lose` fields of the `OneOff` spec pick the endings.
 
 ## History
@@ -94,3 +100,12 @@ These are the calls made on how a port should look, collected from the Claude se
   * In-game edits to ep01 Coeptus were kept in `@wip\`.
 * **2026-12-16**:
   * Detection and win triggers moved to the FHQ template forms (see "Names and endings"). This affected 27 detection triggers and 18 win conditions across the Versus series, Versus 2, Humbug and Scud.
+* **2026-12-17**:
+  * Objective flags were replaced by FHQ task state in every condition, not just win triggers, including flags set in waypoints.
+  * 36 of the 37 Versus and Versus 2 episodes changed. Five keep some flags, for the reasons in the report.
+  * The 35 untouched Versus ports in `@wip\` were redeployed.
+  * ep02 Soter Avidus (`missions\`) was edited by hand to match.
+  * Flying A2 aircraft with a `moveInDriver` pilot are now crewed in Eden, as the user did by hand in ep02. Before, `PHT6V_fnc_flyStart` didn't work over the sea, so the extraction helicopters crashed and vanished. Also, a moveIn init isn't dedicated-server safe.
+    * The pilot gets a crew link and loses the moveIn init.
+    * The aircraft goes to the pilot's side, starts in the air, and its init loses `flyInHeight` and `flyStart`.
+    * This changed 26 aircraft in 20 episodes. The 18 in `@wip\` were redeployed.
