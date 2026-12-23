@@ -16,3 +16,6 @@ __pycache__/
 
 # Parsed Arma 3 config cache (~11 MB): rebuilt by scripts\a2a3\a3cfg.py
 scripts/a2a3/a3cfg_cache.json
+
+# Model heights read from the installed PBOs: rebuilt by scripts\a2a3\modelheight.py
+scripts/a2a3/modelheight_cache.json

@@ -21,9 +21,10 @@ import paths  # noqa: E402
 
 
 def existing(folder: Path) -> dict:
+    """Mission folders at any depth: missions\\ has subfolders (arma2, arma3)."""
     if not folder.exists():
         return {}
-    return {p.name.lower(): p for p in folder.iterdir() if p.is_dir()}
+    return {p.parent.name.lower(): p.parent for p in folder.rglob("mission.sqm")}
 
 
 def main() -> int:
@@ -49,7 +50,7 @@ def main() -> int:
     for src in outs:
         key = src.name.lower()
         if key in tracked:
-            print(f"skip   {src.name}: in missions\\ (tracked) as {tracked[key].name}")
+            print(f"skip   {src.name}: in missions\\ (tracked) as {tracked[key].relative_to(paths.MISSIONS)}")
             skipped += 1
             continue
         if key in wip and not args.force:

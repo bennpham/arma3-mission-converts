@@ -75,9 +75,15 @@ Converts Fuiba's Arma 3 series from `@source\arma3\co@10_pmcvcro_*` with `conver
 
 The report is `OUT\CONVERSION_REPORT_pmcvcro.md`.
 
+### `modelheight.py`: object heights
+The 2D editor saves ground level, but Eden saves the height of a model's centre, so an object written at ground level starts half buried.
+* `lift(class)` gives the metres to add, read from the `.p3d` headers in the installed PBOs.
+* `py -3 scripts\a2a3\modelheight.py` rebuilds the cache (`modelheight_cache.json`, gitignored). Add class names to print their heights.
+* Only `convert_a3.py` uses it so far. **`convert.py` still writes ground level**, so the Arma 2 ports have the sunken objects. Many CUP models give no height yet.
+
 ### `deploy.py`: output → `@wip\`
 Copies converted missions from `paths.OUT` into `@wip\`.
-* It skips any mission already in `@wip\` or `missions\`.
+* It skips any mission already in `@wip\` or `missions\`, including subfolders such as `missions\arma3\`.
 * `--force` replaces the `@wip\` copy only.
 * `--dry-run` only prints what would happen.
 

@@ -67,10 +67,13 @@ These are the calls made on how a port should look, collected from the Claude se
   * Versus uses CUP `Chernarus`, the autumn one.
   * Versus 2 uses the regular summer `Thirsk`, not `ThirskW`. The A2 coordinates line up (Rocknoil ≈ the A2 oil refinery).
   * Scud Confiscation uses `ProvingGrounds_PMC`, and Humbug uses `Zargabad`.
-  * Positions are copied directly: the heightmaps match.
+  * Positions are copied directly: the heightmaps match. Objects also need their model's height added, or they start in the ground (`modelheight.py`; PMC Versus Cronos only so far).
 * **Dogs**: `Alsatian_Random_F` is the German shepherd and `Fin_random_F` the generic dog, placed on the "Ambient" side.
 * **A2 trigger sounds** are replaced with vanilla sounds (`PHT6V_fnc_sfx`).
 * **Substitutions that aren't like-for-like** are acceptable when reported. The `FLAGGED` table in `maps.py` and each report list them.
+* **Enemy groups start on `SAFE`** (the group's Behaviour in Eden), so patrols walk and don't spot players at once. Decided 2026-12-23; done for PMC Versus Cronos (`convert_a3.py`), not for the Arma 2 ports.
+  * A waypoint's own behaviour still wins.
+  * SAFE carries over to later waypoints. A group that is called in by an alarm, runs or hunts gets `AWARE` on that waypoint if the original sets nothing.
 
 ## Names and endings
 

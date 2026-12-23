@@ -62,10 +62,20 @@ Review:
 - group 2 perditus4: V_TacVest_oli is over its capacity (144 of 100), as in the original
 - group 3 derelictus4: U_BG_Guerilla2_1 is over its capacity (56 of 30), as in the original
 - group 3 derelictus4: V_BandollierB_blk is over its capacity (124 of 80), as in the original
+- group 6 I_soldier_F: this setBehaviour "AT EASE" removed: not a behaviour, so it only gave a script error
+- group 7 I_soldier_F: this setBehaviour "AT EASE" removed: not a behaviour, so it only gave a script error
 - group 8 wp1: waypoint was attached to a map building (house position 0); kept at its position, attachment dropped
+- group 9 I_soldier_F: this setBehaviour "AT EASE" removed: not a behaviour, so it only gave a script error
+- group 10 I_soldier_F: this setBehaviour "AT EASE" removed: not a behaviour, so it only gave a script error
 - group 13 wp1: waypoint was attached to a map building (house position 0); kept at its position, attachment dropped
+- group 14 I_soldier_F: this setBehaviour "AT EASE" removed: not a behaviour, so it only gave a script error
 - group 15 wp1: waypoint was attached to a map building (house position 0); kept at its position, attachment dropped
+- group 16 C_man_1_3_F: this setFriend [EAST, 1] removed: setFriend takes a side, so it only gave a script error
+- group 16 C_man_polo_6_F: this setFriend [EAST, 1] removed: setFriend takes a side, so it only gave a script error
+- group 16 C_man_1_2_F: this setFriend [EAST, 1] removed: setFriend takes a side, so it only gave a script error
+- group 16 C_man_polo_2_F: this setFriend [EAST, 1] removed: setFriend takes a side, so it only gave a script error
 - group 16 O_Soldier_F: 1 x CUP_15Rnd_9x19_M9 doesn't fit in U_O_CombatUniform_ocamo; left out, as in the game
+- group 16 O_Soldier_F: this setFriend [EAST, 1] removed: setFriend takes a side, so it only gave a script error
 - trigger 4: 'WEST' GUER D trigger -> FHQ detection (GUER present, FHQ_fnc_detectedBy on FHQ_playableUnits)
 - trigger 5: 'WEST' GUER D trigger -> FHQ detection (GUER present, FHQ_fnc_detectedBy on FHQ_playableUnits)
 - FHQ tasks: flag obj1 -> state of task1: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
@@ -104,6 +114,8 @@ Review:
 - logic 13: logic init kept; check it runs as expected
 - logic 16: logic init kept; check it runs as expected
 - group 9 wp1: waypoint was attached to a map building (house position 0); kept at its position, attachment dropped
+- group 10 I_soldier_F: this setBehaviour "AT EASE" removed: not a behaviour, so it only gave a script error
+- group 16 wp2: set to AWARE: the group starts SAFE and would walk from here
 - trigger 7: 'WEST' EAST D trigger -> FHQ detection (EAST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
 - trigger 9: 'WEST' GUER D trigger -> FHQ detection (GUER present, FHQ_fnc_detectedBy on FHQ_playableUnits)
 - FHQ tasks: flag obj2 left as is: it is also set without a task, or to another value
@@ -175,6 +187,7 @@ Review:
 - group 2 perditus3: V_BandollierB_oli is over its capacity (92 of 80), as in the original
 - group 2 perditus5: V_TacVest_oli is over its capacity (112 of 100), as in the original
 - group 3 derelictus5: U_BG_Guerrilla_6_1 is over its capacity (31 of 30), as in the original
+- group 14 wp2: set to AWARE: the group starts SAFE and would walk from here
 - group 24 wp6: waypoint was attached to a map building (house position 1); kept at its position, attachment dropped
 - object chopper1: flying aircraft: crewed in Eden by its moveInDriver pilot, placed 50 m up so it starts flying
 - object chopper2: flying aircraft: crewed in Eden by its moveInDriver pilot, placed 50 m up so it starts flying
@@ -328,6 +341,8 @@ Review:
 - group 3 derelictus4: U_BG_Guerilla2_1 is over its capacity (32 of 30), as in the original
 - group 3 derelictus4: V_BandollierB_blk is over its capacity (92 of 80), as in the original
 - group 3 derelictus5: V_PlateCarrierIA1_dgtl is over its capacity (128 of 120), as in the original
+- group 7 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 9 wp1: set to AWARE: the group starts SAFE and would walk from here
 - object chopper1: flying aircraft: crewed in Eden by its moveInDriver pilot, placed 150 m up so it starts flying
 - object chopper2: flying aircraft: crewed in Eden by its moveInDriver pilot, placed 150 m up so it starts flying
 - FHQ tasks: flag obj1 -> state of task1: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
@@ -371,6 +386,7 @@ Review:
 - group 3 derelictus4: keeps the kit from its init; loadouts\nov09.sqf not used
 - group 3 derelictus5: keeps the kit from its init; loadouts\nov10.sqf not used
 - group 4 d13: 1 x CUP_30Rnd_9x19_MP5 doesn't fit in U_B_Wetsuit; left out, as in the game
+- group 5 wp1: set to AWARE: the group starts SAFE and would walk from here
 - group 6 d23: 1 x CUP_30Rnd_9x19_MP5 doesn't fit in U_B_Wetsuit; left out, as in the game
 - group 6 d21: 1 x CUP_30Rnd_9x19_MP5 doesn't fit in U_B_Wetsuit; left out, as in the game
 - group 6 B_diver_F: 1 x CUP_30Rnd_9x19_MP5 doesn't fit in U_B_Wetsuit; left out, as in the game

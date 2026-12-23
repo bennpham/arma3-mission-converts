@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import convert as V
+import modelheight
 from convert import (BriefingEntry, Cls, Converter, DebriefEntry, Items, LO, MissionConfig, Report, X,
                      a2sqm, a3cfg, attributes_block, classdb, maps, paa, paths)
 
@@ -42,6 +43,7 @@ maps.WAYPOINT_TYPES["LOITER"] = "Loiter"  # new in Arma 3
 # Players keep the kit in their unit inits, not the loadout script's (the user's call): mission 09's
 # AK kit, which the scripts replaced with HK416s although the briefing says "older small arms"
 INIT_KIT = {"09"}
+ENEMY = {"East", "Independent"}
 
 NOV = "__loadout_script"
 _Q = r'"([^"]+)"'
@@ -341,6 +343,10 @@ class ConverterA3(Converter):
         p = pos or V.pos3(u["position"])
         if p[1] < -1:  # on the sea bed in the 2D editor; they board their helicopter from the init
             p[1] = 0.0
+        up = modelheight.lift(a3cls)
+        if up is None:
+            self.note(a3cls, "no height for its model: it's placed at ground level and may start in the ground")
+        p[1] = round(p[1] + (up or 0), 3)
         return super().object_entity(u, a3cls, side, flags, attrs, pos=p, extra=extra)
 
     # ---------------- gear ----------------
@@ -372,7 +378,25 @@ class ConverterA3(Converter):
         finally:
             del self.xl_eden
         self.fix_crews(out)
+        for e in out:
+            if e.get("dataType") == "Group" and e.get("side") in ENEMY:
+                self.start_safe(e, f"group {gi}")
         return out
+
+    def start_safe(self, grp: Cls, where: str):
+        """Enemy groups start SAFE (the user's call): patrols walk, and don't spot players at once.
+        SAFE carries over to later waypoints, so a group that is called in, runs or hunts gets
+        AWARE there (what it had before), unless the original sets a behaviour first."""
+        grp.get("Attributes").add("behaviour", "SAFE")
+        called = False
+        for i, w in enumerate(e for e in grp.get("Entities").get("items") if e.get("dataType") == "Waypoint"):
+            if w.get("combat"):
+                return
+            if called or w.get("speed") == "FULL" or w.get("type") == "SeekAndDestroy":
+                w.add("combat", "AWARE")
+                self.note(f"{where} wp{i + 1}", "set to AWARE: the group starts SAFE and would walk from here")
+                return
+            called = bool(w.get("expCond")) or w.get("type") == "Load"
 
     def unit_gear(self, u: dict, where: str) -> X.EdenGear:
         a3 = self.map_class(u["vehicle"])[1]
@@ -492,6 +516,15 @@ class ConverterA3(Converter):
         out = []
         var = None
         for s in X.split_statements(code or ""):
+            # setFriend is for sides: on a unit it only gives a script error (mission 01)
+            if re.match(r"this\s+setfriend\b", s, re.I):
+                self.note(where, f"{s} removed: setFriend takes a side, so it only gave a script error")
+                continue
+            # "AT EASE" isn't a behaviour (missions 01 and 02); the group starts SAFE anyway
+            m = re.fullmatch(r'this\s+setbehaviour\s+"([^"]*)"', s, re.I)
+            if m and m[1].upper() not in ("CARELESS", "SAFE", "AWARE", "COMBAT", "STEALTH"):
+                self.note(where, f"{s} removed: not a behaviour, so it only gave a script error")
+                continue
             s = re.sub(r'\[\s*"(end\d)"\s*(?:,\s*\w+\s*)?\]\s*call\s+BIS_fnc_endMission',
                        lambda m: {"end1": '["win"]', "end2": '["lose", false]'}[m[1].lower()]
                        + ' remoteExecCall ["BIS_fnc_endMission"]', s, flags=re.I)

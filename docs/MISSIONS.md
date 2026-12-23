@@ -77,15 +77,15 @@ Notes:
 
 | Ep | Folder | Name | Status | Review items | Not like-for-like |
 |---|---|---|---|---|---|
-| 01 | `co@10_pmcvcro_01_resurreximus.Altis` | Resurreximus | wip | 22 | |
-| 02 | `co@10_pmcvcro_02_metamorphoses.Altis` | Metamorphoses | wip | 18 | |
+| 01 | `co@10_pmcvcro_01_resurreximus.Altis` | Resurreximus | testing | 32 | |
+| 02 | `co@10_pmcvcro_02_metamorphoses.Altis` | Metamorphoses | wip | 20 | |
 | 03 | `co@10_pmcvcro_03_afflamus.Altis` | Afflamus | wip | 16 | |
-| 04 | `co@10_pmcvcro_04_alcyon.Altis` | Alcyon | wip | 21 | |
+| 04 | `co@10_pmcvcro_04_alcyon.Altis` | Alcyon | wip | 22 | |
 | 05 | `co@10_pmcvcro_05_ignis_graecus.Altis` | Ignis Graecus | wip | 18 | |
 | 06 | `co@10_pmcvcro_06_semideus_rabiosus.Altis` | Semideus Rabiosus | wip | 17 | |
 | 07 | `co@10_pmcvcro_07_caesiae_maria.Altis` | Caesiae Maria | wip | 19 | |
-| 08 | `co@10_pmcvcro_08_canes_currunt.Altis` | Canes Currunt | wip | 19 | |
-| 09 | `co@10_pmcvcro_09_terriculi.Altis` | Terriculi | wip | 25 | |
+| 08 | `co@10_pmcvcro_08_canes_currunt.Altis` | Canes Currunt | wip | 21 | |
+| 09 | `co@10_pmcvcro_09_terriculi.Altis` | Terriculi | wip | 26 | |
 | 10 | `co@10_pmcvcro_10_argentum_vivum.Altis` | Argentum Vivum | wip | 16 | |
 
 Notes:
