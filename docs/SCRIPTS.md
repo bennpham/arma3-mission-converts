@@ -60,6 +60,21 @@ Every target in `maps.py` must exist in the CUP/A3 dump: units, vehicles, nest g
   * that braces, brackets and parentheses balance in `description.ext`, `debriefing.hpp`, `common.hpp` and the mission SQF.
 * Exits 1 if anything fails.
 
+### `convert_a3.py`: Arma 3 2D-editor missions
+
+```powershell
+py -3 scripts\a2a3\convert_a3.py            # PMC Versus Cronos (PMCVCRO), all ten
+py -3 scripts\a2a3\convert_a3.py --only 1,7
+```
+
+Converts Fuiba's Arma 3 series from `@source\arma3\co@10_pmcvcro_*` with `convert.py`'s `Converter`. What differs:
+* Classes are Arma 3 ones already. Player gear comes from `loadouts\novNN.sqf` (mission 09 keeps the AK kit in its unit inits: `INIT_KIT`), AI and crate gear from Arma 3 gear commands in the inits.
+* END1 is the real win and END2 the loss. The HQ module (radio messages) and the original weather are kept.
+* A sync lists the other end's `syncId`, not a shared link number as in A2.
+* Tasks get the marker their text links to as destination.
+
+The report is `OUT\CONVERSION_REPORT_pmcvcro.md`.
+
 ### `deploy.py`: output → `@wip\`
 Copies converted missions from `paths.OUT` into `@wip\`.
 * It skips any mission already in `@wip\` or `missions\`.

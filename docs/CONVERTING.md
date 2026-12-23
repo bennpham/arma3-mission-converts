@@ -95,6 +95,10 @@ What the one-off path does beyond the series path:
 * It defaults any A2 `true`/`false` flags in `init.sqf`.
 * The report lists every A2 script that wasn't carried over.
 
+### Arma 3 missions from the 2D editor
+
+`py -3 scripts\a2a3\convert_a3.py` does the PMC Versus Cronos series in `@source\arma3\`. See [SCRIPTS.md](SCRIPTS.md).
+
 ### A2 features that need work by hand
 
 Expect to rewrite these in Eden and SQF afterwards:

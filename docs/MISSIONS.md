@@ -1,6 +1,6 @@
 # Ported missions
 
-Every Arma 2 mission converted so far and where it stands. Update the status when a mission moves (see the lifecycle in [CLAUDE.md](../CLAUDE.md)).
+Every mission converted so far and where it stands. Update the status when a mission moves (see the lifecycle in [CLAUDE.md](../CLAUDE.md)).
 
 | Status | Meaning | Where |
 |---|---|---|
@@ -68,6 +68,28 @@ Notes:
 | 05 | `co@05_ace_versus2_05_lex_talionis.Thirsk` | Operation Lex Talionis | wip | 5 | |
 | 06 | `co@05_ace_versus2_06_caveat.Thirsk` | Operation Caveat Emptor | wip | 7 | `Pastor` → vanilla Alsatian |
 | 07 | `co@05_ace_versus2_07_iugulatus.Thirsk` | Operation Iugulatus | wip | 7 | `ACE_ConcertinaWire` → A2-style razor wire fence |
+
+## PMC Versus Cronos (Altis): Fuiba
+
+* **Original**: `pmcvcro_*.altis` by Fuiba (Arma 3 2D editor, Steam Workshop), 10 players.
+* **Mods**: CBA_A3, CUP Weapons; ACE3 optional. Units, vehicles and the map are vanilla.
+* **Report**: [reports/CONVERSION_REPORT_pmcvcro.md](reports/CONVERSION_REPORT_pmcvcro.md). Most review items only record a change the converter made, such as an objective flag that now reads the task state.
+
+| Ep | Folder | Name | Status | Review items | Not like-for-like |
+|---|---|---|---|---|---|
+| 01 | `co@10_pmcvcro_01_resurreximus.Altis` | Resurreximus | wip | 22 | |
+| 02 | `co@10_pmcvcro_02_metamorphoses.Altis` | Metamorphoses | wip | 18 | |
+| 03 | `co@10_pmcvcro_03_afflamus.Altis` | Afflamus | wip | 16 | |
+| 04 | `co@10_pmcvcro_04_alcyon.Altis` | Alcyon | wip | 21 | |
+| 05 | `co@10_pmcvcro_05_ignis_graecus.Altis` | Ignis Graecus | wip | 18 | |
+| 06 | `co@10_pmcvcro_06_semideus_rabiosus.Altis` | Semideus Rabiosus | wip | 17 | |
+| 07 | `co@10_pmcvcro_07_caesiae_maria.Altis` | Caesiae Maria | wip | 19 | |
+| 08 | `co@10_pmcvcro_08_canes_currunt.Altis` | Canes Currunt | wip | 19 | |
+| 09 | `co@10_pmcvcro_09_terriculi.Altis` | Terriculi | wip | 25 | |
+| 10 | `co@10_pmcvcro_10_argentum_vivum.Altis` | Argentum Vivum | wip | 16 | |
+
+Notes:
+* **Ep 09**: players keep the AK kit from their unit inits instead of the loadout scripts' HK416s, as the briefing's "older small arms" says.
 
 ## One-offs
 
