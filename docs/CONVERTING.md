@@ -183,6 +183,7 @@ Things to look at first in Eden:
 * **Tasks and markers**: task destinations, and any briefing links whose markers were removed.
 * **Vehicles**:
   * The crews of crewed vehicles are completed at mission start by `PHT6V_fnc_crewVehicle`.
+  * A crewed vehicle with a chance to appear (probability of presence) keeps it on the vehicle only. Its placed crewman is removed at the start if the vehicle isn't there, so they appear together as in Arma 2.
   * Aircraft that started flying in A2 with a `this moveInDriver X` pilot (the Versus extraction helicopters):
     * The pilot is the aircraft's Eden crew (a crew link), with no moveIn init.
     * The aircraft is on the pilot's side, placed at its `flyInHeight` (default 150 m) above the surface, so Eden starts it flying.

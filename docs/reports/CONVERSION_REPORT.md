@@ -491,6 +491,7 @@ output was checked against the CfgVehicles dump (CUP or vanilla A3 addons only).
 - `car_hatchback -> C_Hatchback_01_F` x1
 - `datsun1_civil_1_open -> CUP_C_Datsun_Plain` x1
 - `datsun1_civil_2_covered -> CUP_C_Datsun_Covered` x1
+- `detected-by trigger -> FHQ_fnc_detectedBy` x21
 - `dum_rasovna -> Land_Dum_rasovna` x1
 - `hilux1_civil_1_open -> CUP_O_Hilux_unarmed_CR_CIV` x4
 - `hilux1_civil_3_open -> CUP_O_Hilux_unarmed_CR_CIV_White` x1
@@ -507,7 +508,9 @@ output was checked against the CfgVehicles dump (CUP or vanilla A3 addons only).
 - `marker Faction_USA_EP1 -> flag_USA` x7
 - `marker HQ -> b_hq` x1
 - `marker waypoint -> mil_circle` x1
+- `objective flag -> FHQ task state` x87
 - `smallboat_2 -> C_Rubberboat` x1
+- `unread objective flag removed` x1
 
 ## Ep 01 - co@05_ace_versus_coeptus.chernarus
 
@@ -528,7 +531,17 @@ Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 Review:
 - group 18 USMC_Soldier_Officer: CUP_B_USMC_Officer: HandGrenade overfills the vest
 - group 18 USMC_Soldier_Officer: CUP_B_USMC_Officer: SmokeShell overfills the vest
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- trigger 5: A2 'GUER' WEST D trigger -> FHQ detection (WEST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- group 1 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 2 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 3 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 5 wp2: set to AWARE: the group starts SAFE and would walk from here
+- FHQ tasks: flag independent_near left as is: it is also set without a task, or to another value
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 0 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition4 -> state of task4: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 02 - co@05_ace_versus_soter_avidus.chernarus
 
@@ -548,8 +561,13 @@ Review:
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 
 Review:
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- group 8 wp2: set to AWARE: the group starts SAFE and would walk from here
 - object ACE_WeaponBox_RU: magazine ACE_KORD_CSWDM has no Arma 3 equivalent; dropped
+- FHQ tasks: condition 'VictoryCondition1 = 1;' sets VictoryCondition1 instead of comparing it (A2 typo); read as VictoryCondition1 == 1
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 03 - co@05_ace_versus_augescimus.chernarus
 
@@ -573,13 +591,17 @@ Review:
 - group 17 wp1: waypoint was attached to a map building (house position 24); kept at its position, attachment dropped
 - group 18 wp1: waypoint was attached to a map building (house position 23); kept at its position, attachment dropped
 - group 19 wp1: waypoint was attached to a map building (house position 22); kept at its position, attachment dropped
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
-- object chopper1: A2 FLY aircraft: lifted to 30 m and started once its pilot is in
-- object chopper2: A2 FLY aircraft: lifted to 30 m and started once its pilot is in
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- object chopper1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 30 m up so it starts flying
+- object chopper2: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 30 m up so it starts flying
+- trigger 7: A2 'GUER' WEST D trigger -> FHQ detection (WEST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
 - group 3 aa1: magazine Stinger: no magazine found for CUP_launch_FIM92Stinger  ; dropped
 - group 4 aa2: magazine Stinger: no magazine found for CUP_launch_FIM92Stinger  ; dropped
 - group 5 aa3: magazine Stinger: no magazine found for CUP_launch_FIM92Stinger  ; dropped
 - object ACE_WeaponBox_RU: magazine ACE_TOW_CSWDM has no Arma 3 equivalent; dropped
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 7 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 04 - co@05_ace_versus_umbrae.chernarus
 
@@ -607,9 +629,16 @@ Review:
 - group 30 wp1: waypoint was attached to a map building (house position 9); kept at its position, attachment dropped
 - group 31 wp1: waypoint was attached to a map building (house position 7); kept at its position, attachment dropped
 - group 38 wp1: waypoint was attached to a map building; kept at its position, attachment dropped
+- group 11 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 12 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 36 wp2: set to AWARE: the group starts SAFE and would walk from here
 - trigger 7: check A2-specific code: 'setFriend' in: Resistance setFriend [West, 0]
 - trigger 8: check A2-specific code: 'setFriend' in: Resistance setFriend [West, 1]
 - trigger 12: check A2-specific code: 'setFriend' in: Resistance setFriend [West, 0]
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 6 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 7 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 7 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition4 -> state of task4: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 - collect.sqf: task variable tskEvidence1 not found in briefing; statement dropped
 - collect.sqf: copied and translated; check by hand
 
@@ -631,7 +660,15 @@ Review:
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 
 Review:
+- group 5 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 6 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 7 wp5: set to AWARE: the group starts SAFE and would walk from here
+- group 9 wp4: set to AWARE: the group starts SAFE and would walk from here
 - object ACE_WeaponBox_Launchers_USMC: magazine Stinger: no magazine found for CUP_launch_FIM92Stinger  ; dropped
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 4 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 4 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 4 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition4 -> state of task4: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 06 - co@05_ace_versus_abyssus_invocat.chernarus
 
@@ -654,6 +691,9 @@ Review:
 - group 16 Kramer: unit set to FLY in A2 (paradrop?); placed at its map position
 - trigger vCOND2: check A2-specific code: 'setFriend' in: Resistance setFriend [West, 1]
 - trigger compromised: check A2-specific code: 'setFriend' in: Resistance setFriend [West, 0]
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 07 - co@05_ace_versus_merces_letifer.chernarus
 
@@ -673,7 +713,13 @@ Review:
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 
 Review:
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- group 6 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 15 wp4: set to AWARE: the group starts SAFE and would walk from here
+- group 16 wp4: set to AWARE: the group starts SAFE and would walk from here
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 08 - co@05_ace_versus_manus_dei.chernarus
 
@@ -694,7 +740,15 @@ Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 
 Review:
 - group 26 Pickman: unit set to FLY in A2 (paradrop?); placed at its map position
+- trigger NOTICED: A2 'GUER' WEST D trigger -> FHQ detection (WEST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- group 2 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 4 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 19 wp2: set to AWARE: the group starts SAFE and would walk from here
 - object ACE_WeaponBox_Launchers_USMC: magazine Stinger: no magazine found for CUP_launch_FIM92Stinger  ; dropped
+- FHQ tasks: flag VictoryCondition2 left as is: each of its tasks is also set succeeded without it
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition4 -> state of task4: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 09 - co@05_ace_versus_ira_iovis.chernarus
 
@@ -714,11 +768,16 @@ Dropped: `logic MartaManager` x1, `logic BattleFieldClearance` x1, `logic Altern
 
 Review:
 - group 29 wp2: waypoint was attached to a map building; kept at its position, attachment dropped
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- trigger 5: A2 'GUER' EAST D trigger -> FHQ detection (EAST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
 - trigger 7: A2 soundDet effect 'RadioMusic2_EP1' -> vanilla 'radio' sound
+- trigger 11: A2 'GUER' EAST D trigger -> FHQ detection (EAST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
 - group 0 november3: magazine ACE_1Rnd_CS_GP25 has no Arma 3 equivalent; dropped
 - object ACE_WeaponBox_BIS_US: magazine ACE_M224HE_CSWDM has no Arma 3 equivalent; dropped
 - object ACE_WeaponBox_BIS_US: magazine ACE_M224WP_CSWDM has no Arma 3 equivalent; dropped
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 4 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 - gear pool: magazine ACE_1Rnd_CS_GP25 has no Arma 3 equivalent; dropped
 
 ## Ep 10 - co@05_ace_versus_somni_aestatis.chernarus
@@ -740,6 +799,9 @@ Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 
 Review:
 - trigger 0: A2 soundDet effect 'OwlSfx' -> vanilla 'owl' sound
+- trigger 0: A2 'GUER' WEST D trigger -> FHQ detection (WEST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- FHQ tasks: flag VictoryCondition1 left as is: each of its tasks is also set succeeded without it
+- FHQ tasks: flag VictoryCondition2 left as is: each of its tasks is also set succeeded without it
 
 ## Ep 11 - co@05_ace_versus_neco_ergo_emereo.chernarus
 
@@ -766,7 +828,12 @@ Review:
 - group 7 Policeman: CUP_C_C_Policeman_01: CUP_8Rnd_762x25_TT overfills the uniform
 - group 8 escort3_1: CUP_C_C_Policeman_01: CUP_8Rnd_762x25_TT overfills the uniform
 - group 9 escort3_1_1: CUP_C_C_Policeman_01: CUP_8Rnd_762x25_TT overfills the uniform
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- group 6 wp2: set to AWARE: the group starts SAFE and would walk from here
+- FHQ tasks: flag freed left as is: it is also set without a task, or to another value
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 12 - co@05_ace_versus_terminus_salvate.chernarus
 
@@ -789,10 +856,18 @@ Review:
 - group 0 november5: CUP_C_C_Profiteer_02: CUP_8Rnd_762x25_TT overfills the uniform
 - group 0 november2: CUP_C_C_Profiteer_04: CUP_8Rnd_762x25_TT overfills the uniform
 - group 0 november3: CUP_C_C_Profiteer_01: IEDUrbanSmall_Remote_Mag overfills the uniform
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
-- object chopper1: A2 FLY aircraft: lifted to 30 m and started once its pilot is in
-- object chopper2: A2 FLY aircraft: lifted to 30 m and started once its pilot is in
-- object chopper3: A2 FLY aircraft: lifted to 30 m and started once its pilot is in
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- object chopper1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 30 m up so it starts flying
+- object chopper2: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 30 m up so it starts flying
+- object chopper3: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 30 m up so it starts flying
+- group 6 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 7 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 10 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 12 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 14 wp2: set to AWARE: the group starts SAFE and would walk from here
+- FHQ tasks: flag VictoryCondition2 left as is: it is also set without a task, or to another value
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 10 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 13 - co@05_ace_versus_axis_mundi.chernarus
 
@@ -814,9 +889,22 @@ Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 Review:
 - group 17 wp1: waypoint was attached to a map building (house position 3); kept at its position, attachment dropped
 - group 18 wp1: waypoint was attached to a map building (house position 0); kept at its position, attachment dropped
-- object hip1: A2 FLY aircraft: lifted to 150 m and started once its pilot is in
-- object frogfoot: A2 FLY aircraft: lifted to 150 m and started once its pilot is in
-- object terminus1: A2 FLY aircraft: lifted to 150 m and started once its pilot is in
+- object hip1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 150 m up so it starts flying
+- object frogfoot: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 150 m up so it starts flying
+- object terminus1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 150 m up so it starts flying
+- trigger ALARM: A2 'GUER' WEST D trigger -> FHQ detection (WEST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- group 2 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 4 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 5 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 6 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 7 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 8 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 9 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 10 wp2: set to AWARE: the group starts SAFE and would walk from here
+- FHQ tasks: flag VictoryCondition1 is never read: its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 0 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition4 -> state of task4: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 14 - co@05_ace_versus_fultus.chernarus
 
@@ -836,7 +924,13 @@ Review:
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 
 Review:
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
+- group 3 USMC_Soldier: this setbehaviour "middle"; removed: not a behaviour, so it only gave a script error
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- trigger ALARM: A2 'GUER' WEST D trigger -> FHQ detection (WEST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 6 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition4 -> state of task4: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 15 - co@05_ace_versus_erga_omnes.chernarus
 
@@ -856,6 +950,15 @@ Review:
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1, `ACE_RopeBox` x1
 
 Review:
+- trigger 7: A2 'GUER' EAST D trigger -> FHQ detection (EAST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- trigger 8: A2 'GUER' WEST D trigger -> FHQ detection (WEST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- trigger 9: A2 'GUER' WEST D trigger -> FHQ detection (WEST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- group 19 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 23 wp2: set to AWARE: the group starts SAFE and would walk from here
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition4 -> state of task4: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 - briefing: link to marker 'start' (not in the original mission) removed
 
 ## Ep 16 - co@05_ace_versus_fistulae_panos.chernarus
@@ -876,6 +979,10 @@ Review:
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 
 Review:
+- trigger detection: A2 'GUER' WEST D trigger -> FHQ detection (WEST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- group 23 wp2: set to AWARE: the group starts SAFE and would walk from here
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 - gear pool: magazine ACE_TripFlare_M has no Arma 3 equivalent; dropped
 
 ## Ep 17 - co@05_ace_versus_leviathan_subridet.chernarus
@@ -898,8 +1005,12 @@ Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1, `RHSDecalsWallFla
 Review:
 - logic logic1: logic init kept; check it runs as expected
 - logic logic2: logic init kept; check it runs as expected
+- trigger 8: A2 'GUER' EAST D trigger -> FHQ detection (EAST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
 - trigger 9: A2 sound effect 'ACE_Suffering16' -> vanilla 'pain' sound
 - trigger 10: A2 voice effect 'ACE_BrutalScream1' -> vanilla 'pain' sound
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 - collect.sqf: task variable tskEvidence1 not found in briefing; statement dropped
 - collect.sqf: copied and translated; check by hand
 - collect2.sqf: task variable tskEvidence2 not found in briefing; statement dropped
@@ -923,7 +1034,13 @@ Review:
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 
 Review:
-- object hip1: A2 FLY aircraft: lifted to 150 m and started once its pilot is in
+- object hip1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 150 m up so it starts flying
+- group 5 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 6 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 10 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 15 wp2: set to AWARE: the group starts SAFE and would walk from here
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 19 - co@05_ace_versus_caedes_et_ins.chernarus
 
@@ -948,8 +1065,13 @@ Review:
 - group 10 p1_2_3: CUP_C_R_Priest_01: CUP_30Rnd_9x19_MP5 overfills the uniform
 - group 47 Priest: CUP_C_C_Priest_01: CUP_30Rnd_9x19_MP5 overfills the uniform
 - group 48 Priest: CUP_C_C_Priest_01: CUP_30Rnd_9x19_MP5 overfills the uniform
+- trigger area1: A2 'GUER' EAST D trigger -> FHQ detection (EAST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
 - trigger vCOND1: A2 voice effect 'pain07' -> vanilla 'pain' sound
 - trigger vCOND2: A2 voice effect 'pain07' -> vanilla 'pain' sound
+- trigger area2: A2 'GUER' EAST D trigger -> FHQ detection (EAST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 20 - co@05_ace_versus_regnum_aeternum.chernarus
 
@@ -969,9 +1091,13 @@ Review:
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 
 Review:
-- object plane1: A2 FLY aircraft: lifted to 150 m and started once its pilot is in
+- object plane1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 150 m up so it starts flying
+- trigger ALARM: A2 'GUER' EAST D trigger -> FHQ detection (EAST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- group 6 wp2: set to AWARE: the group starts SAFE and would walk from here
 - group 0 november5: magazine Igla: no magazine found for CUP_launch_9K32Strela  ; dropped
 - object ACE_MagazineBox_Launchers_RU: magazine Igla: no magazine found for CUP_launch_9K32Strela  ; dropped
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 21 - co@05_ace_versus_ebulus.chernarus
 
@@ -991,8 +1117,14 @@ Review:
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 
 Review:
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- trigger alarm: A2 'GUER' WEST D trigger -> FHQ detection (WEST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- group 16 wp2: set to AWARE: the group starts SAFE and would walk from here
 - group 4 wp3: task variable task1e not found in briefing; statement dropped
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition4 -> state of task4: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 22 - co@05_ace_versus_iconoclastae.chernarus
 
@@ -1010,6 +1142,11 @@ Review:
 | waypoints | 28 | 28 |
 
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
+
+Review:
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 23 - co@05_ace_versus_de_immortalibus.chernarus
 
@@ -1033,13 +1170,20 @@ Review:
 - group 33 wp4: waypoint was attached to a map building; kept at its position, attachment dropped
 - group 33 wp5: waypoint was attached to a map building; kept at its position, attachment dropped
 - group 33 wp6: waypoint was attached to a map building; kept at its position, attachment dropped
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
 - trigger ASOUND: A2 soundDet effect 'AlarmSfx' -> vanilla 'alarm' sound
+- trigger 12: A2 'GUER' WEST D trigger -> FHQ detection (WEST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- group 13 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 14 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 15 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 33 wp2: set to AWARE: the group starts SAFE and would walk from here
 - trigger 4: task variable task3a not found in briefing; statement dropped
 - trigger 4: task variable task3b not found in briefing; statement dropped
 - trigger 4: task variable task3c not found in briefing; statement dropped
 - trigger 4: task variable task3d not found in briefing; statement dropped
 - trigger 4: task variable task3e not found in briefing; statement dropped
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 24 - co@05_ace_versus_trivium.chernarus
 
@@ -1059,8 +1203,12 @@ Review:
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 
 Review:
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- trigger ALARM: A2 'GUER' WEST D trigger -> FHQ detection (WEST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
 - object BAF_Offroad_W: magazine ACE_M2_CSWDM has no Arma 3 equivalent; dropped
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 25 - co@05_ace_versus_frangentur.chernarus
 
@@ -1080,8 +1228,14 @@ Review:
 Dropped: `logic UAVManager` x3, `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 
 Review:
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- trigger Alarm: A2 'GUER' WEST D trigger -> FHQ detection (WEST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- group 10 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 21 wp2: set to AWARE: the group starts SAFE and would walk from here
 - object MTVR: magazine Stinger: no magazine found for CUP_launch_FIM92Stinger  ; dropped
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 26 - co@05_ace_versus_hic_sunt_dracones.chernarus
 
@@ -1101,7 +1255,11 @@ Review:
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 
 Review:
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 4 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 5 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 5 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition4 -> state of task4: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 27 - co@05_ace_versus_sinister_et_dexter.chernarus
 
@@ -1122,11 +1280,16 @@ Review:
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 
 Review:
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
-- object terminus1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- object terminus1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- group 6 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 7 wp2: set to AWARE: the group starts SAFE and would walk from here
 - group 0 november4: magazine Stinger: no magazine found for CUP_launch_FIM92Stinger  ; dropped
 - object ACE_MagazineBox_GUE: magazine ACE_DSHKM_CSWDM has no Arma 3 equivalent; dropped
 - object ACE_OrdnanceBox_GUE: magazine Stinger: no magazine found for CUP_launch_FIM92Stinger  ; dropped
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 5 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 8 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 28 - co@05_ace_versus_erratum_millesimum.chernarus
 
@@ -1146,8 +1309,14 @@ Review:
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1
 
 Review:
-- object heli1: A2 FLY aircraft: lifted to 150 m and started once its pilot is in
-- object heli2: A2 FLY aircraft: lifted to 150 m and started once its pilot is in
+- object heli1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 150 m up so it starts flying
+- object heli2: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 150 m up so it starts flying
+- group 4 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 5 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 13 wp2: set to AWARE: the group starts SAFE and would walk from here
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 4 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 29 - co@05_ace_versus_sanabilis.chernarus
 
@@ -1167,6 +1336,16 @@ Review:
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1, `logic BIS_SRRS_Logic` x1
 
 Review:
+- trigger ALARM: A2 'GUER' EAST D trigger -> FHQ detection (EAST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- group 8 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 10 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 11 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 14 wp1: set to AWARE: the group starts SAFE and would walk from here
+- group 15 wp1: set to AWARE: the group starts SAFE and would walk from here
+- group 16 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 18 wp2: set to AWARE: the group starts SAFE and would walk from here
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 - collect.sqf: task variable tskEvidence1 not found in briefing; statement dropped
 - collect.sqf: copied and translated; check by hand
 
@@ -1186,3 +1365,14 @@ Review:
 | waypoints | 47 | 47 |
 
 Dropped: `logic MartaManager` x1, `logic ACE_Wounds_Logic` x1, `logic BIS_SRRS_Logic` x1
+
+Review:
+- group 5 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 13 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 14 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 20 wp7: set to AWARE: the group starts SAFE and would walk from here
+- group 21 wp3: set to AWARE: the group starts SAFE and would walk from here
+- group 25 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 27 wp6: set to AWARE: the group starts SAFE and would walk from here
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 6 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed

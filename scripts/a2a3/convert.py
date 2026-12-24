@@ -328,6 +328,7 @@ class Converter:
         self.fly_pilot: Dict[str, int] = {}     # aircraft name (lower) -> the pilot's A2 id
         self.fly_side: Dict[str, str] = {}      # aircraft name (lower) -> the pilot's A3 side
         self.fly_links: List[Tuple[Cls, int]] = []  # crew links still waiting for the aircraft id
+        self.group_refs: Dict[int, str] = {}    # group entity id -> "group N" in the report
 
     def id(self) -> int:
         n = self.nid
@@ -460,6 +461,11 @@ class Converter:
         return _RE_SCRIPT_CALL.sub(sub, init).strip()
 
     def xl_eden(self, code, where, unit: bool) -> X.EdenGear:
+        # setBehaviour with something that isn't a behaviour (ep14's "middle") only gives a script error
+        for m in re.finditer(r'\bthis\s+setbehaviour\s+"([^"]*)"\s*;?\s*', code or "", re.I):
+            if m[1].upper() not in ("CARELESS", "SAFE", "AWARE", "COMBAT", "STEALTH"):
+                code = code.replace(m[0], "")
+                self.note(where, f"{m[0].strip()} removed: not a behaviour, so it only gave a script error")
         self.ctx.where = where
         return X.translate_eden(code or "", self.ctx, unit=unit)
 
@@ -679,12 +685,16 @@ class Converter:
             ccls = pilot if is_air else crew
             cinit = (f"if (isServer) then {{[this, {vname}, {'true' if fly else 'false'}, {alt}] "
                      f"call PHT6V_fnc_crewVehicle}}")
+            if float(u.get("presence", 1)) < 1:
+                # one roll for the vehicle and its crew, as in Arma 2: no vehicle, no crewman
+                cinit = (f"if (isServer) then {{if (isNull (missionNamespace getVariable [\"{vname}\", objNull])) "
+                         f"then {{deleteVehicle this}} else {{"
+                         f"[this, {vname}, {'true' if fly else 'false'}, {alt}] "
+                         f"call PHT6V_fnc_crewVehicle}}}}")
             cattrs = Cls(("skill", round(float(u.get("skill", 0.6)), 4)))
             if u.get("rank"):
                 cattrs.add("rank", u["rank"])
             cattrs.add("init", cinit)
-            if "presence" in u and float(u["presence"]) < 1:
-                cattrs.add("presence", round(float(u["presence"]), 4))
             cobj, cid = self.object_entity({"position": u["position"], "azimut": u.get("azimut", 0)},
                                            ccls, a3side, 7 if first else 5, cattrs, pos=p)
             ents.append(cobj)
@@ -706,7 +716,9 @@ class Converter:
         if crew_links:
             grp.add("CrewLinks", Cls(("LinkIDProvider", Cls(("nextID", len(crew_links)))),
                                      ("Links", Cls(("items", Items(crew_links))))))
-        grp.add("id", self.id())
+        gid = self.id()
+        grp.add("id", gid)
+        self.group_refs[gid] = group_ref
         self.rep.counts_out["groups"] += 1
         return [grp] + after
 
@@ -780,6 +792,43 @@ class Converter:
             add = "if (isServer) then {" + "; ".join(calls) + "};"
             new = (init.rstrip() + " " if init else "") + add
             attrs.pairs = [(k, v) for k, v in attrs.pairs if k != "init"] + [("init", new)]
+
+    def enemy_sides(self) -> set:
+        """The A3 sides hostile to the players."""
+        intel = self.m.get("Intel", {})
+        hostile = {frozenset(("West", "East"))}
+        if int(intel.get("resistanceWest", 1)) == 0:
+            hostile.add(frozenset(("West", "Independent")))
+        if int(intel.get("resistanceEast", 0)) == 0:
+            hostile.add(frozenset(("East", "Independent")))
+        mine = {SIDES.get(g.get("side", "EMPTY")) for g in a2sqm.items(self.m.get("Groups"))
+                if any(u.get("player") in PLAYABLE_KINDS for u in a2sqm.items(g.get("Vehicles")))}
+        return {s for s in ("West", "East", "Independent") if s not in mine
+                and any(frozenset((s, p)) in hostile for p in mine)}
+
+    def start_safe(self, groups: List[Cls]):
+        """Enemy groups start SAFE (the user's call): patrols walk, and don't spot players at once.
+        SAFE carries over to later waypoints, so a group that is called in, runs or hunts gets
+        AWARE there (what it had before), unless the original sets a behaviour first."""
+        enemy = self.enemy_sides()
+        triggered = {w for _t, w, kind in self.links if kind == "WaypointActivation"}
+        for grp in groups:
+            if grp.get("dataType") != "Group" or grp.get("side") not in enemy:
+                continue
+            grp.get("Attributes").add("behaviour", "SAFE")
+            ents = grp.get("Entities").get("items")
+            called = False
+            for i, w in enumerate(e for e in ents if e.get("dataType") == "Waypoint"):
+                if w.get("combat"):
+                    break
+                waits = bool(w.get("expCond")) or w.get("id") in triggered
+                hurries = w.get("speed") == "FULL" and not waits  # one that waits there hurries afterwards
+                if called or hurries or w.get("type") == "SeekAndDestroy":
+                    w.add("combat", "AWARE")
+                    self.note(f"{self.group_refs[grp.get('id')]} wp{i + 1}",
+                              "set to AWARE: the group starts SAFE and would walk from here")
+                    break
+                called = waits or w.get("type") == "Load"
 
     def name_vehicle_targets(self):
         """Every A2 vehicle referenced by a waypoint must have a name."""
@@ -1299,6 +1348,7 @@ class Converter:
         self.finish_attachments()
         extra = self.cache_and_zeus(cache_target)
         self.resolve_links()
+        self.start_safe(groups)
         self.rep.notes += self.ctx.notes
 
         def layer(name, items):

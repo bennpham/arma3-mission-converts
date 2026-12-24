@@ -71,9 +71,10 @@ These are the calls made on how a port should look, collected from the Claude se
 * **Dogs**: `Alsatian_Random_F` is the German shepherd and `Fin_random_F` the generic dog, placed on the "Ambient" side.
 * **A2 trigger sounds** are replaced with vanilla sounds (`PHT6V_fnc_sfx`).
 * **Substitutions that aren't like-for-like** are acceptable when reported. The `FLAGGED` table in `maps.py` and each report list them.
-* **Enemy groups start on `SAFE`** (the group's Behaviour in Eden), so patrols walk and don't spot players at once. Decided 2026-12-23; done for PMC Versus Cronos (`convert_a3.py`), not for the Arma 2 ports.
+* **Enemy groups start on `SAFE`** (the group's Behaviour in Eden), so patrols walk and don't spot players at once. Decided 2026-12-23; both converters do it.
   * A waypoint's own behaviour still wins.
-  * SAFE carries over to later waypoints. A group that is called in by an alarm, runs or hunts gets `AWARE` on that waypoint if the original sets nothing.
+  * SAFE carries over to later waypoints. A group that is called in by an alarm, runs or hunts gets `AWARE` on that waypoint if the original sets nothing. One that waits for an alarm stays on SAFE until it leaves.
+  * "Enemy" means hostile to the players in that mission: the Russians are allies in ep03 and ep16, NATO in Versus 2 ep02 to ep07.
 
 ## Names and endings
 
@@ -117,3 +118,10 @@ These are the calls made on how a port should look, collected from the Claude se
     * The 35 untouched Versus and Versus 2 ports in `@wip\` were redeployed. Nothing but object heights changed.
     * ep02 Soter Avidus has Eden edits, so its 16 sunken objects were raised in place. ep01 Coeptus was already fixed by hand.
     * Humbug Thiefing also has Eden edits and still has sunken vehicles. The user is leaving it: they find it too unbalanced to work on.
+  * Enemy groups in the Arma 2 ports start on SAFE too. The 35 untouched ports were redeployed. ep01 Coeptus (`missions\`) stays as it is: the user has it ready for playtesting (2026-12-23).
+  * ep02 Soter Avidus: both quick reaction convoys now use the convoy script from the user's La Passante (`scripts\convoy.sqf`, by Siil), changed to run more than one convoy.
+    * One group per vehicle, vehicles `us_veh1` to `us_veh3` and `uk_veh1` to `uk_veh3`, front to back.
+    * They follow invisible markers (`us_wp_1` and up, `uk_wp_1` and up) laid along the real road, from CUP Chernarus's `data\roads\roads.shp`, through Fuiba's old waypoints.
+    * They still leave 120 s after the players reach Ivanov (trigger "QRT convoys go"), and attack Tulga after they're hit or reach the end of the road.
+  * Vehicles with a random chance to appear had a separate roll for their driver, so they could appear without one. Now the vehicle and its crew share one roll, as in Arma 2.
+    * 16 vehicles in ep03, 07, 08, 10, 15, 16, 21, 23 and 30, which were redeployed. The two in ep02 Soter Avidus were fixed by hand.

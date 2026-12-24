@@ -140,9 +140,11 @@ output was checked against the CfgVehicles dump (CUP or vanilla A3 addons only).
 - `datsun1_civil_1_open -> CUP_C_Datsun_Plain` x2
 - `datsun1_civil_2_covered -> CUP_C_Datsun_Covered` x1
 - `datsun1_civil_3_open -> CUP_C_Datsun_4seat` x2
+- `detected-by trigger -> FHQ_fnc_detectedBy` x4
 - `hilux1_civil_1_open -> CUP_O_Hilux_unarmed_CR_CIV` x4
 - `hilux1_civil_2_covered -> CUP_O_Hilux_unarmed_CR_CIV_Red` x1
 - `hilux1_civil_3_open_EP1 -> CUP_O_Hilux_unarmed_TK_CIV_White` x1
+- `objective flag -> FHQ task state` x30
 
 ## Ep 01 - co@05_ace_versus2_imperium.thirsk
 
@@ -165,7 +167,11 @@ Review:
 - group 1 Functionary1: CUP_C_C_Functionary_01: CUP_40Rnd_46x30_MP7 overfills the uniform
 - group 1 Functionary1: CUP_C_C_Functionary_01: SmokeShellOrange overfills the uniform
 - group 1 Functionary1: CUP_C_C_Functionary_01: CUP_12Rnd_45ACP_mk23 overfills the uniform
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- trigger ALARM1: A2 'GUER' EAST D trigger -> FHQ detection (EAST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 4 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 4 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 02 - co@05_ace_versus2_archipirata.thirsk
 
@@ -187,6 +193,15 @@ Review:
 - group 10 Functionary2: CUP_C_C_Functionary_02: CUP_40Rnd_46x30_MP7 overfills the uniform
 - group 10 Functionary2: CUP_C_C_Functionary_02: SmokeShellOrange overfills the uniform
 - group 10 Functionary2: CUP_C_C_Functionary_02: CUP_12Rnd_45ACP_mk23 overfills the uniform
+- trigger 10: A2 'GUER' EAST D trigger -> FHQ detection (EAST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- group 18 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 19 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 20 wp2: set to AWARE: the group starts SAFE and would walk from here
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition4 -> state of task4: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition5 -> state of task5: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 03 - co@05_ace_versus2_pro_pecunia.thirsk
 
@@ -208,7 +223,12 @@ Review:
 - group 1 Functionary1: CUP_C_C_Functionary_01: CUP_40Rnd_46x30_MP7 overfills the uniform
 - group 1 Functionary1: CUP_C_C_Functionary_01: SmokeShellOrange overfills the uniform
 - group 1 Functionary1: CUP_C_C_Functionary_01: CUP_12Rnd_45ACP_mk23 overfills the uniform
-- object gunship1: A2 FLY aircraft: lifted to 40 m and started once its pilot is in
+- object gunship1: A2 FLY aircraft: crewed in Eden by its moveInDriver pilot, placed 40 m up so it starts flying
+- FHQ tasks: flag VictoryCondition3 left as is: each of its tasks is also set succeeded without it
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 4 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition4 -> state of task4: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition5 -> state of task5: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 04 - co@05_ace_versus2_flagellum.thirsk
 
@@ -233,6 +253,12 @@ Review:
 - group 7 Priest: CUP_C_C_Priest_01: CUP_30Rnd_9x19_MP5 overfills the uniform
 - group 22 Priest: CUP_C_C_Priest_01: CUP_30Rnd_9x19_MP5 overfills the uniform
 - group 23 Priest: CUP_C_C_Priest_01: CUP_30Rnd_9x19_MP5 overfills the uniform
+- trigger area1: A2 'GUER' EAST D trigger -> FHQ detection (EAST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- trigger area2: A2 'GUER' EAST D trigger -> FHQ detection (EAST present, FHQ_fnc_detectedBy on FHQ_playableUnits)
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition4 -> state of task4: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 - briefing: link to marker 'obj4' (not in the original mission) removed
 - task task4: destination marker 'obj4' is not in the original mission (A2 put it at the map corner); destination removed
 
@@ -258,6 +284,16 @@ Review:
 - group 5 Functionary2: CUP_C_C_Functionary_02: CUP_12Rnd_45ACP_mk23 overfills the uniform
 - group 13 c3: CUP_C_C_Functionary_02: CUP_8Rnd_762x25_TT overfills the uniform
 - group 24 Assistant: CUP_C_C_Assistant_01: CUP_8Rnd_762x25_TT overfills the uniform
+- group 6 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 7 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 10 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 11 wp2: set to AWARE: the group starts SAFE and would walk from here
+- group 25 wp1: set to AWARE: the group starts SAFE and would walk from here
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 4 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition4 -> state of task4: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition5 -> state of task5: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 06 - co@05_ace_versus2_caveat.thirsk
 
@@ -283,6 +319,13 @@ Review:
 - group 12 RU_Villager2: CUP_C_R_Villager_02: CUP_30Rnd_45ACP_M3A1_M overfills the uniform
 - group 12 RU_Villager3: CUP_C_R_Villager_03: CUP_30Rnd_45ACP_M3A1_M overfills the uniform
 - trigger 6: A2 soundDet effect 'RadioMusic2_EP1' -> vanilla 'radio' sound
+- group 6 wp3: set to AWARE: the group starts SAFE and would walk from here
+- group 7 wp8: set to AWARE: the group starts SAFE and would walk from here
+- group 12 wp3: set to AWARE: the group starts SAFE and would walk from here
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 2 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition4 -> state of task4: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 
 ## Ep 07 - co@05_ace_versus2_iugulatus.thirsk
 
@@ -307,4 +350,9 @@ Review:
 - group 11 assistant: CUP_C_C_Assistant_01: CUP_17Rnd_9x19_glock17 overfills the uniform
 - group 19 Rocker4: CUP_C_C_Rocker_04: CUP_30Rnd_45ACP_M3A1_M overfills the uniform
 - group 22 SchoolTeacher: CUP_C_C_Schoolteacher_01: CUP_10x_303_M overfills the uniform
+- FHQ tasks: flag VictoryCondition1 -> state of task1: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition2 -> state of task2: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition3 -> state of task3: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition4 -> state of task4: 3 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
+- FHQ tasks: flag VictoryCondition5 -> state of task5: 1 condition(s) now FHQ_fnc_ttAreTasksSuccessful, its assignments and publicVariable removed
 - POISTAinit.sqf: not referenced by the mission (disabled in A2); not copied

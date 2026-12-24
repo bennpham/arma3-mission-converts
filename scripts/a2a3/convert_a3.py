@@ -373,25 +373,10 @@ class ConverterA3(Converter):
         finally:
             del self.xl_eden
         self.fix_crews(out)
-        for e in out:
-            if e.get("dataType") == "Group" and e.get("side") in ENEMY:
-                self.start_safe(e, f"group {gi}")
         return out
 
-    def start_safe(self, grp: Cls, where: str):
-        """Enemy groups start SAFE (the user's call): patrols walk, and don't spot players at once.
-        SAFE carries over to later waypoints, so a group that is called in, runs or hunts gets
-        AWARE there (what it had before), unless the original sets a behaviour first."""
-        grp.get("Attributes").add("behaviour", "SAFE")
-        called = False
-        for i, w in enumerate(e for e in grp.get("Entities").get("items") if e.get("dataType") == "Waypoint"):
-            if w.get("combat"):
-                return
-            if called or w.get("speed") == "FULL" or w.get("type") == "SeekAndDestroy":
-                w.add("combat", "AWARE")
-                self.note(f"{where} wp{i + 1}", "set to AWARE: the group starts SAFE and would walk from here")
-                return
-            called = bool(w.get("expCond")) or w.get("type") == "Load"
+    def enemy_sides(self) -> set:
+        return ENEMY
 
     def unit_gear(self, u: dict, where: str) -> X.EdenGear:
         a3 = self.map_class(u["vehicle"])[1]
