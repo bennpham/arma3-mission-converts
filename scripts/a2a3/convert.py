@@ -32,6 +32,7 @@ import a3cfg  # noqa: E402
 import loadout as LO  # noqa: E402
 import classdb  # noqa: E402
 import maps  # noqa: E402
+import modelheight  # noqa: E402
 import paa  # noqa: E402
 import sqf_xlate as X  # noqa: E402
 from sqm_a3 import Cls, Items, attributes_block, render  # noqa: E402
@@ -418,6 +419,10 @@ class Converter:
                       pos=None, extra=None) -> Tuple[Cls, int]:
         eid = self.id()
         p = pos or pos3(u["position"])
+        up = modelheight.lift(a3cls)  # Eden wants the model's centre, not ground level
+        if up is None:
+            self.note(a3cls, "no height for its model: it's placed at ground level and may start in the ground")
+        p[1] = round(p[1] + (up or 0), 3)
         info = Cls(("position", p), ("angles", [0, rad(u.get("azimut", 0)), 0]))
         c = Cls(("dataType", "Object"), ("PositionInfo", info), ("side", side),
                 ("flags", flags), ("Attributes", attrs), ("id", eid), ("type", self.use(a3cls)))

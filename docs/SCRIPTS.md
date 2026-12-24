@@ -77,9 +77,10 @@ The report is `OUT\CONVERSION_REPORT_pmcvcro.md`.
 
 ### `modelheight.py`: object heights
 The 2D editor saves ground level, but Eden saves the height of a model's centre, so an object written at ground level starts half buried.
-* `lift(class)` gives the metres to add, read from the `.p3d` headers in the installed PBOs.
+* `lift(class)` gives the metres to add, read from the `.p3d` files in the installed PBOs: the model's centre for buildings and props, the lowest ground-contact point for vehicles. Soldiers and animals get 0.
+* A few boats use the floating heights Eden saved (`KNOWN`).
 * `py -3 scripts\a2a3\modelheight.py` rebuilds the cache (`modelheight_cache.json`, gitignored). Add class names to print their heights.
-* Only `convert_a3.py` uses it so far. **`convert.py` still writes ground level**, so the Arma 2 ports have the sunken objects. Many CUP models give no height yet.
+* Both converters use it. A class whose model can't be read stays at ground level and is listed in the report; there are none so far.
 
 ### `deploy.py`: output → `@wip\`
 Copies converted missions from `paths.OUT` into `@wip\`.

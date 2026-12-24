@@ -67,7 +67,7 @@ These are the calls made on how a port should look, collected from the Claude se
   * Versus uses CUP `Chernarus`, the autumn one.
   * Versus 2 uses the regular summer `Thirsk`, not `ThirskW`. The A2 coordinates line up (Rocknoil ≈ the A2 oil refinery).
   * Scud Confiscation uses `ProvingGrounds_PMC`, and Humbug uses `Zargabad`.
-  * Positions are copied directly: the heightmaps match. Objects also need their model's height added, or they start in the ground (`modelheight.py`; PMC Versus Cronos only so far).
+  * Positions are copied directly: the heightmaps match. Objects also need their model's height added, or they start in the ground (`modelheight.py`).
 * **Dogs**: `Alsatian_Random_F` is the German shepherd and `Fin_random_F` the generic dog, placed on the "Ambient" side.
 * **A2 trigger sounds** are replaced with vanilla sounds (`PHT6V_fnc_sfx`).
 * **Substitutions that aren't like-for-like** are acceptable when reported. The `FLAGGED` table in `maps.py` and each report list them.
@@ -112,3 +112,8 @@ These are the calls made on how a port should look, collected from the Claude se
     * The pilot gets a crew link and loses the moveIn init.
     * The aircraft goes to the pilot's side, starts in the air, and its init loses `flyInHeight` and `flyStart`.
     * This changed 26 aircraft in 20 episodes. The 18 in `@wip\` were redeployed.
+* **2026-12-23**:
+  * Sunken vehicles and props were fixed in the Arma 2 ports too: `convert.py` now adds each model's height, as `convert_a3.py` did.
+    * The 35 untouched Versus and Versus 2 ports in `@wip\` were redeployed. Nothing but object heights changed.
+    * ep02 Soter Avidus has Eden edits, so its 16 sunken objects were raised in place. ep01 Coeptus was already fixed by hand.
+    * Humbug Thiefing also has Eden edits and still has sunken vehicles. The user is leaving it: they find it too unbalanced to work on.

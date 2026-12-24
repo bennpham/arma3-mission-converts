@@ -20,7 +20,6 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
 import convert as V
-import modelheight
 from convert import (BriefingEntry, Cls, Converter, DebriefEntry, Items, LO, MissionConfig, Report, X,
                      a2sqm, a3cfg, attributes_block, classdb, maps, paa, paths)
 
@@ -343,10 +342,6 @@ class ConverterA3(Converter):
         p = pos or V.pos3(u["position"])
         if p[1] < -1:  # on the sea bed in the 2D editor; they board their helicopter from the init
             p[1] = 0.0
-        up = modelheight.lift(a3cls)
-        if up is None:
-            self.note(a3cls, "no height for its model: it's placed at ground level and may start in the ground")
-        p[1] = round(p[1] + (up or 0), 3)
         return super().object_entity(u, a3cls, side, flags, attrs, pos=p, extra=extra)
 
     # ---------------- gear ----------------
