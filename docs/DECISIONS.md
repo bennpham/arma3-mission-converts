@@ -125,3 +125,15 @@ These are the calls made on how a port should look, collected from the Claude se
     * They still leave 120 s after the players reach Ivanov (trigger "QRT convoys go"), and attack Tulga after they're hit or reach the end of the road.
   * Vehicles with a random chance to appear had a separate roll for their driver, so they could appear without one. Now the vehicle and its crew share one roll, as in Arma 2.
     * 16 vehicles in ep03, 07, 08, 10, 15, 16, 21, 23 and 30, which were redeployed. The two in ep02 Soter Avidus were fixed by hand.
+* **2026-12-25**:
+  * PMC Versus Cronos 03 Afflamus: both reinforcement convoys use the same convoy setup as ep02 Soter Avidus (`east_veh`/`west_veh`, `east_wp_`/`west_wp_`), with a visible gunner in each Strider.
+    * They still leave when the alarm goes off (trigger "Reinforcements go").
+    * Fuiba's western convoy cut across a field with no road, so it now drives through Negades and joins the eastern road behind the other convoy. It drives at 12 m/s instead of 10 to make up for it.
+    * Altis roads are in `Addons\map_altis_data.pbo`, `roads\roads.shp`.
+  * Convoys in ep02 Soter Avidus froze in the first playtest: only the Land Rover, which has no main gunner, drove off. Fixed in ep02 and Afflamus, not yet confirmed in game:
+    * In vehicles with a gun, the **gunner leads the group**, not the driver, as in La Passante and Chedaki Solnichniy. On the Jackal that's the front gunner (turret 0). `convoy.sqf` also enforces this before moving off.
+    * The whole convoy crew is placed in Eden, with no `PHT6V_fnc_crewVehicle`. The two Humvees got a gunner each; the Striders no longer get a commander at mission start.
+    * Speed orders go to the driver only, as in Siil's script.
+    * `convoy_debug = true;` in the debug console shows what each vehicle is doing.
+  * **All convoys use the Chedaki Solnichniy version of Siil's `convoy.sqf` from now on**, called once per convoy: `null = ["us_veh%1", "us_wp_%1", "us_veh1", "us_wp_1", "obj2"] execVM "scripts\convoy.sqf";`. ep02 Soter Avidus and Afflamus both use it.
+    * The additions for these ports are marked `port:` in the file: optional target marker and speed, stopping at the end of the road, skipping vehicles that didn't appear, the group leader check and `convoy_debug`.
