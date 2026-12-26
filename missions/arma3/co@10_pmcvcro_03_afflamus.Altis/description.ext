@@ -1,0 +1,28 @@
+overviewPicture = "images\loadscreen.jpg";
+author="Fuiba (CUP port: Phantom Six)";
+loadScreen = "images\loadscreen.jpg";
+OnLoadName = "PMC Versus Cronos 03 - Afflamus";
+OnLoadMission ="Eliminate the distillery foreman and destroy the ouzo containers.";
+debriefing = 1;
+
+allowFunctionsRecompile = 1;
+
+class Header
+{
+  gameType = Coop;
+  minPlayers = 1;
+  maxPlayers = 10;
+  playerCountMultipleOf = 1;
+};
+
+respawn = "SIDE";
+respawnDelay = 5;
+
+class CfgDebriefing
+{
+	#include "debriefing.hpp"
+};
+
+class CfgFunctions {
+	#include "functions\common.hpp"
+};
