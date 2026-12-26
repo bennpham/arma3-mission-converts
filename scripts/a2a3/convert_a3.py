@@ -568,6 +568,12 @@ def compared_flags(src: Path, gone: set) -> List[Tuple[str, str]]:
 
 
 ACE_ANCHOR = '\t\tvestContainer _x addItemCargoGlobal ["ACE_EarPlugs", 1];\n'
+ACE_END = "\t} forEach FHQ_playableUnits;\n};\n"
+RANGE_CARD = """\t\t// Give marksmen a range card
+\t\tif (typeOf _x == "B_G_Soldier_M_F") then {
+\t\t\tuniformContainer _x addItemCargoGlobal ["ACE_RangeCard", 1];
+\t\t};
+"""
 
 
 def convert_mission(src: Path, reports: List[Report]) -> Report:
@@ -623,10 +629,11 @@ def convert_mission(src: Path, reports: List[Report]) -> Report:
     # ---- what the loader files need on top ----
     init = target / "init.sqf"
     text = init.read_text(encoding="utf-8").replace("// Arma 2 mission flags:", "// Mission flags:")
-    if ACE_ANCHOR not in text:
+    if ACE_ANCHOR not in text or text.count(ACE_END) != 1:
         raise RuntimeError("init.sqf: ACE block not found")
     # ACE needs a clacker for the satchels and demo charges, as in Coeptus
     text = text.replace(ACE_ANCHOR, ACE_ANCHOR + '\t\tvestContainer _x addItemCargoGlobal ["ACE_Clacker", 1];\n', 1)
+    text = text.replace(ACE_END, RANGE_CARD + ACE_END, 1)
     extra = src / "JBOY"
     if extra.exists():
         old = read(src / "init.sqf")
