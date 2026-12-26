@@ -58,6 +58,10 @@ if (isServer && isClass (configFile >> "CfgMods" >> "ace")) then {
 			backpackContainer _x addItemCargoGlobal ["ACE_splint", 6];
 		};
 
+		// Give marksmen a range card
+		if (typeOf _x == "B_G_Soldier_M_F") then {
+			uniformContainer _x addItemCargoGlobal ["ACE_RangeCard", 1];
+		};
 	} forEach FHQ_playableUnits;
 };
 
